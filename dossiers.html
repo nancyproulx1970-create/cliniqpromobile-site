@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vos dossiers CliniQ Pro · Your CliniQ Pro records</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<style>
+@font-face{font-family:'Plus Jakarta Sans';src:url(fonts/plus-jakarta-sans.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+body{margin:0;background:#FBF9F6;color:#1f2937;font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:32px 20px 48px}
+h1{color:#0E5E5C;font-size:28px;margin:8px 0 12px}
+a{color:#0E5E5C}
+a.f{display:block;padding:16px 18px;margin:10px 0;background:#fff;border:1px solid #d6dedd;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px}
+a.f small{display:block;color:#4b5563;font-weight:500;font-size:14px;margin-top:2px}
+a.f:focus-visible{outline:3px solid #F39C12;outline-offset:3px}
+.n{color:#4b5563;font-size:15px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:#0E5E5C;font-size:20px;text-decoration:none}
+.logo img{width:36px;height:36px}
+</style>
+</head>
+<body>
+<main>
+<a class="logo" href="/"><img src="img/logo.png" alt="">CliniQ Pro</a>
+<div id="contenu" aria-live="polite"><p>Chargement… · Loading…</p></div>
+</main>
+<script>
+(function () {
+  var zone = document.getElementById('contenu');
+  var echec = '<h1>CliniQ Pro</h1><p>Ce lien n’est plus valide. Écrivez-nous à <a href="mailto:rprp@cliniqpromobile.ca">rprp@cliniqpromobile.ca</a>.</p>' +
+              '<p lang="en">This link is no longer valid. Write to <a href="mailto:rprp@cliniqpromobile.ca">rprp@cliniqpromobile.ca</a>.</p>';
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var j = new URLSearchParams(location.search).get('j') || '';
+  if (!/^[0-9a-f]{48}$/.test(j)) { zone.innerHTML = echec; return; }
+  fetch('https://anzgkxmxkcetzbtjttuh.supabase.co/functions/v1/remise-telechargement?j=' + j, { cache: 'no-store', referrerPolicy: 'no-referrer' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.valide) { zone.innerHTML = echec; return; }
+      var en = d.langue === 'en';
+      document.documentElement.lang = en ? 'en-CA' : 'fr-CA';
+      document.title = en ? 'Your CliniQ Pro records' : 'Vos dossiers CliniQ Pro';
+      var fin = new Date(d.expire_le).toLocaleDateString(en ? 'en-CA' : 'fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+      var liens = (d.fichiers || []).map(function (f) {
+        return '<a class="f" href="' + esc(f.url) + '" rel="noreferrer">' + esc(f.titre) + (f.detail ? '<small>' + esc(f.detail) + '</small>' : '') + '</a>';
+      }).join('');
+      zone.innerHTML = en
+        ? '<h1>Your CliniQ Pro records</h1><p>Download each file below. This page is available until ' + esc(fin) + '. The download links are valid for one hour: reload the page to get new ones.</p>' + liens +
+          '<p class="n">Keep your records according to the rules of your regulatory body. Questions: <a href="mailto:rprp@cliniqpromobile.ca">rprp@cliniqpromobile.ca</a></p>'
+        : '<h1>Vos dossiers CliniQ Pro</h1><p>Téléchargez chacun des fichiers ci-dessous. Cette page reste disponible jusqu’au ' + esc(fin) + '. Les liens de téléchargement sont valables une heure : rechargez la page pour en obtenir de nouveaux.</p>' + liens +
+          '<p class="n">Conservez vos dossiers selon les règles de votre ordre professionnel. Questions : <a href="mailto:rprp@cliniqpromobile.ca">rprp@cliniqpromobile.ca</a></p>';
+    })
+    .catch(function () { zone.innerHTML = echec; });
+})();
+</script>
+</body>
+</html>
