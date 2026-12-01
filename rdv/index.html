@@ -10,7 +10,7 @@ main{max-width:560px;margin:0 auto;padding:20px 18px 60px}
 h1{font-size:24px;font-weight:800;margin:6px 0 2px;letter-spacing:-.3px}
 h2{font-size:18px;font-weight:800;margin:26px 0 10px}
 .sous{color:#56666A;margin:0 0 14px;font-size:16px}
-.ordre{margin:-10px 0 12px;font-size:15px;color:#33474A;font-weight:600}.adr{margin:6px 0 0;font-size:15px;color:#33474A}.adr a{color:#115E59;font-weight:700;margin-left:6px}
+.ordre{margin:-10px 0 12px;font-size:15px;color:#33474A;font-weight:600}.resid{margin:8px 0 0;font-size:15px;font-weight:700;color:#8A3B12}.adr{margin:6px 0 0;font-size:15px;color:#33474A}.adr a{color:#115E59;font-weight:700;margin-left:6px}
 .telpro{margin:-8px 0 14px;font-size:16px;color:#33474A}.telpro a{color:#115E59;font-weight:700;text-decoration:none}.vide a{color:#115E59;font-weight:700}
 .avis{background:#fff;border:1px solid #DCE8E5;border-radius:16px;padding:14px 16px;font-size:15.5px;line-height:1.5}
 .centre{background:#EAF3F1;border:2px solid #115E59;border-radius:16px;padding:14px 16px;margin:0 0 12px}.centre small{display:block;font-size:14px;color:#56666A;font-weight:600}.centre b{display:block;font-size:22px;font-weight:800;line-height:1.25;color:#0B3B37}.centre span{display:block;font-size:16px;color:#33474A}
@@ -74,7 +74,7 @@ document.documentElement.lang=EN?'en-CA':'fr-CA';
 var T=EN?{
  charge:'Loading…', introuvable:'This booking page is not available.', offert:'Appointments offered at:', paiement:'Payment after the care.',
  conditions:'Cancellation conditions', lieu:'1. Location', service:'2. Service', heure:'3. Date and time', min:'min',
- aucune:'No openings at the moment at this location. Please try again later or call ', aucune2:'No openings this day.', telLib:'Phone: ', membre:'Member of: ', itin:'Directions', telPerso:'Phone (your unit’s line or your own)', auj:'No more online booking today. To find out if there is still room today, call ',
+ aucune:'No openings at the moment at this location. Please try again later or call ', aucune2:'No openings this day.', telLib:'Phone: ', residents:'For residents of this facility only.', habite:'The person receiving care lives at this facility (room number above).', habiteMsg:'Please confirm that the person lives at this facility.', membre:'Member of: ', itin:'Directions', telPerso:'Phone (your unit’s line or your own)', auj:'No more online booking today. To find out if there is still room today, call ',
  fermer:'Close', pourQui:'Who is the appointment for?', moi:'For me', proche:'For a relative', nomP:'Patient’s full name', nomMoi:'Your full name',
  chambre:'Room number', vosCoord:'Your contact information', votreNom:'Your full name', lien:'Relationship (daughter, son, spouse…)',
  tel:'Phone', courriel:'Email', rappel:'I agree to a reminder the day before', rAucun:'No thanks', rCourriel:'By email', rTexto:'By text',
@@ -88,7 +88,7 @@ var T=EN?{
 }:{
  charge:'Chargement…', introuvable:'Cette page de rendez-vous n’est pas disponible.', offert:'Rendez-vous offerts à :', paiement:'Paiement après le soin.',
  conditions:'Conditions d’annulation', lieu:'1. Lieu', service:'2. Service', heure:'3. Date et heure', min:'min',
- aucune:'Aucune place libre pour le moment à ce lieu. Réessayez plus tard ou appelez au ', aucune2:'Aucune place libre cette journée.', telLib:'Téléphone : ', membre:'Membre de : ', itin:'Itinéraire', telPerso:'Téléphone (le poste de l’étage ou le vôtre)', auj:'Plus de réservation en ligne pour aujourd’hui. Pour savoir s’il reste de la place aujourd’hui, appelez au ',
+ aucune:'Aucune place libre pour le moment à ce lieu. Réessayez plus tard ou appelez au ', aucune2:'Aucune place libre cette journée.', telLib:'Téléphone : ', residents:'Rendez-vous réservés aux résidentes et résidents de ce centre.', habite:'La personne soignée habite à ce centre (chambre indiquée ci-dessus).', habiteMsg:'Confirmez que la personne habite à ce centre.', membre:'Membre de : ', itin:'Itinéraire', telPerso:'Téléphone (le poste de l’étage ou le vôtre)', auj:'Plus de réservation en ligne pour aujourd’hui. Pour savoir s’il reste de la place aujourd’hui, appelez au ',
  fermer:'Fermer', pourQui:'Pour qui est le rendez-vous ?', moi:'Pour moi', proche:'Pour un proche', nomP:'Nom complet du patient', nomMoi:'Votre nom complet',
  chambre:'Numéro de chambre', vosCoord:'Vos coordonnées', votreNom:'Votre nom complet', lien:'Lien (fille, fils, conjoint ou conjointe…)',
  tel:'Téléphone', courriel:'Courriel', rappel:'J’accepte un rappel la veille', rAucun:'Non merci', rCourriel:'Par courriel', rTexto:'Par texto',
@@ -148,7 +148,7 @@ function dessiner(){
   var noms=p.lieux.map(function(l){return l.nom;}).join(', ');
   // 24/11 (Nancy) : un seul centre -> son nom en gros, pour voir tout de suite si c'est celui du parent.
   if(p.lieux.length===1){var l1=p.lieux[0];
-    app.appendChild(el('div',{class:'centre'},[el('small',{text:T.offert}),el('b',{text:l1.nom}),l1.ville?el('span',{text:l1.ville}):null,adresseLieu(l1)]));
+    app.appendChild(el('div',{class:'centre'},[el('small',{text:T.offert}),el('b',{text:l1.nom}),l1.ville?el('span',{text:l1.ville}):null,adresseLieu(l1),noteResidents(l1)]));
     app.appendChild(el('div',{class:'avis'},[T.paiement+' ',
       el('button',{class:'lienc',type:'button',text:T.conditions,on:{click:ouvrirConditions}})]));
   } else
@@ -162,6 +162,7 @@ function dessiner(){
   }
   if(!S.lieu)return pied();
   if(p.lieux.length>1&&S.lieu.adresse)app.appendChild(adresseLieu(S.lieu));
+  if(p.lieux.length>1){var nr=noteResidents(S.lieu);if(nr)app.appendChild(nr);}
   // 2. Service
   app.appendChild(el('h2',{text:p.lieux.length>1?T.service:T.service.replace(/^2/,'1')}));
   S.lieu.services.forEach(function(s){app.appendChild(el('button',{class:'choix',type:'button','aria-pressed':String(S.service===s),on:{click:function(){S.service=s;S.jour=null;S.heures={};dessiner();chargerHeures();}}},
@@ -173,6 +174,8 @@ function dessiner(){
 }
 // 30/11 (Nancy) : adresse du lieu + lien « Itinéraire » (Google Maps).
 function adresseLieu(l){if(!l||!l.adresse)return null;var a=l.adresse;if(l.ville&&a.toLowerCase().indexOf(l.ville.toLowerCase())<0)a+=', '+l.ville;return el('p',{class:'adr'},[a,el('a',{href:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a),target:'_blank',rel:'noopener',text:T.itin})]);}
+// 30/11 (Nancy) : CHSLD et résidences : rendez-vous réservés aux personnes qui y habitent.
+function noteResidents(l){return l&&(l.type==='chsld'||l.type==='rpa')?el('p',{class:'resid',text:T.residents}):null;}
 function pied(){app.appendChild(el('p',{class:'pied',text:T.pied}));}
 function chargerHeures(){
   var d=new Date();d.setDate(d.getDate());
@@ -283,6 +286,7 @@ function ouvrirFormulaire(){
     F.rappel='courriel';[['courriel',r1],['texto',r2],['aucun',r3]].forEach(function(x){x[1].onclick=function(){F.rappel=x[0];etiqCourriel();[r1,r2,r3].forEach(function(b){b.setAttribute('aria-pressed',String(b===x[1]));});};});
     sr.appendChild(r1);sr.appendChild(r2);sr.appendChild(r3);corps.appendChild(sr);}
     if(perso)corps.appendChild(el('label',{class:'case'},[el('input',{type:'checkbox',id:'fAccordFam'}),T.accordFam]));
+    if(centre&&!perso)corps.appendChild(el('label',{class:'case'},[el('input',{type:'checkbox',id:'fHabite'}),T.habite]));
     corps.appendChild(el('label',{class:'case',style:'margin-bottom:2px'},[el('input',{type:'checkbox',id:'fCond'}),T.accepte]));
     corps.appendChild(el('button',{class:'lienc',type:'button',style:'margin-left:32px',text:T.conditions,on:{click:function(e){e.preventDefault();alertCond();}}}));
     corps.appendChild(el('button',{class:'principal',type:'button',id:'fOk',text:T.confirmer,on:{click:envoyer}}));
@@ -340,6 +344,7 @@ function ouvrirFormulaire(){
     if(m.indexOf('soins')>=0&&!document.getElementById('cSoins').checked){msg.textContent=T.cSoins;return;}
     if(F.pour==='proche'&&m.length&&!document.getElementById('cAutorise').checked){msg.textContent=T.autorise;return;}
     if(F.pour==='personnel'&&!document.getElementById('fAccordFam').checked){msg.textContent=T.accordFamMsg;return;}
+    if(centre&&F.pour!=='personnel'&&!document.getElementById('fHabite').checked){msg.textContent=T.habiteMsg;return;}
     if(!document.getElementById('fCond').checked){msg.textContent=T.accepte;return;}
     var b=document.getElementById('fOk');b.disabled=true;
     var corpsReq={p_slug:slug,p_lieu:S.lieu.id,p_service:S.service.id,p_date:S.jour,p_heure:S.heure,p_langue:EN?'en':'fr',
