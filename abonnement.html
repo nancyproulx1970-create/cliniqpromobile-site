@@ -73,6 +73,8 @@ Votre abonnement s'active dans votre compte d'ici quelques instants. Vous recevr
 <p id="bonjour"></p>
 <div id="msg-offert" class="ok" hidden>Votre compte vous est offert&nbsp;: vous n'avez rien à payer.</div>
 <div id="msg-actif" class="ok" hidden>Votre abonnement est actif. <span id="prochain"></span><br>Pour changer de carte ou annuler, écrivez à <a href="mailto:soutien@cliniqpromobile.ca">soutien@cliniqpromobile.ca</a>.</div>
+<div id="parrain" class="ok" hidden><strong>Parrainage</strong><br>Votre code&nbsp;: <strong id="parrain-code"></strong><br>Une ou un collègue l'entre au moment de payer son abonnement&nbsp;: cette personne a 10&nbsp;$ de rabais sur son premier paiement, et vous, 10&nbsp;$ de rabais sur votre prochaine facture. <span id="parrain-credits"></span></div>
+<div id="parrain-bientot" class="ok" hidden><strong>Parrainage</strong><br>Votre code de parrainage sera prêt demain matin, sur cette page.</div>
 <div id="msg-avant" class="ok" hidden>Les abonnements ouvrent le 1<sup>er</sup>&nbsp;janvier 2027. D'ici là, vous n'avez rien à payer&nbsp;: profitez de votre essai gratuit.</div>
 <div id="choix" hidden>
 <p id="msg-essai" class="avis" hidden></p>
@@ -124,6 +126,7 @@ Votre abonnement s'active dans votre compte d'ici quelques instants. Vous recevr
     bonjour: 'Compte : ',
     essai: function (j) { return j > 0 ? 'Il vous reste ' + j + (j > 1 ? ' jours' : ' jour') + ' d\'essai gratuit. Vous pouvez vous abonner maintenant ou à la fin de l\'essai.' : 'Votre essai gratuit se termine aujourd\'hui.'; },
     prochain: function (d) { return 'Prochain renouvellement : ' + d + '.'; },
+    credits: function (n, c) { return n > 0 ? 'Déjà ' + n + ' parrainage' + (n > 1 ? 's' : '') + ', ' + (c / 100).toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) + ' de rabais.' : ''; },
     locale: 'fr-CA'
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -147,18 +150,24 @@ Votre abonnement s'active dans votre compte d'ici quelques instants. Vous recevr
       return fetch(SB + '/rest/v1/rpc/etat_abonnement', {
         method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE, Authorization: 'Bearer ' + s.access_token }, body: '{}'
       }).then(function (r) { if (!r.ok) throw {}; return r.json(); })
-        .then(function (etat) { afficher(s.user, etat); });
+        .then(function (etat) { afficher(s.user, etat, s.access_token); });
     }).catch(function (x) { erreur(x && x.refus ? T.refus : T.reseau); })
       .then(function () { $('btn').disabled = false; });
   });
 
-  function afficher(user, etat) {
+  function afficher(user, etat, jeton) {
     $('connexion').hidden = true; $('etat').hidden = false;
     $('bonjour').textContent = T.bonjour + (user.email || '');
     var s = etat && etat.statut;
     if (s === 'offert') { $('msg-offert').hidden = false; return; }
     if (s === 'actif' && etat.peut_ecrire) {
       $('msg-actif').hidden = false;
+      fetch(SB + '/rest/v1/rpc/mon_parrainage', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE, Authorization: 'Bearer ' + jeton }, body: '{}'
+      }).then(function (r) { if (!r.ok) throw {}; return r.json(); }).then(function (p) {
+        if (p && p.code) { $('parrain-code').textContent = p.code; $('parrain-credits').textContent = T.credits(p.nb || 0, p.credits_cents || 0); $('parrain').hidden = false; }
+        else { $('parrain-bientot').hidden = false; }
+      }).catch(function () {});
       if (etat.periode_fin) $('prochain').textContent = T.prochain(new Date(etat.periode_fin).toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' }));
       return;
     }

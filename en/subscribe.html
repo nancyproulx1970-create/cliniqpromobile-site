@@ -73,6 +73,8 @@ Your subscription will be active in your account within a few moments. Your rece
 <p id="bonjour"></p>
 <div id="msg-offert" class="ok" hidden>Your account is complimentary: you have nothing to pay.</div>
 <div id="msg-actif" class="ok" hidden>Your subscription is active. <span id="prochain"></span><br>To change your card or cancel, write to <a href="mailto:support@cliniqpromobile.ca">support@cliniqpromobile.ca</a>.</div>
+<div id="parrain" class="ok" hidden><strong>Referral</strong><br>Your code: <strong id="parrain-code"></strong><br>A colleague enters it when they pay for a subscription: they get $10 off their first payment, and you get $10 off your next invoice. <span id="parrain-credits"></span></div>
+<div id="parrain-bientot" class="ok" hidden><strong>Referral</strong><br>Your referral code will be ready tomorrow morning, on this page.</div>
 <div id="msg-avant" class="ok" hidden>Subscriptions open on January&nbsp;1, 2027. Until then, you have nothing to pay: enjoy your free trial.</div>
 <div id="choix" hidden>
 <p id="msg-essai" class="avis" hidden></p>
@@ -124,6 +126,7 @@ Your subscription will be active in your account within a few moments. Your rece
     bonjour: 'Account: ',
     essai: function (j) { return j > 0 ? 'You have ' + j + (j > 1 ? ' days' : ' day') + ' of free trial left. You can subscribe now or when the trial ends.' : 'Your free trial ends today.'; },
     prochain: function (d) { return 'Next renewal: ' + d + '.'; },
+    credits: function (n, c) { return n > 0 ? n + ' referral' + (n > 1 ? 's' : '') + ' so far, ' + (c / 100).toLocaleString('en-CA', { style: 'currency', currency: 'CAD' }) + ' off.' : ''; },
     locale: 'en-CA'
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -147,18 +150,24 @@ Your subscription will be active in your account within a few moments. Your rece
       return fetch(SB + '/rest/v1/rpc/etat_abonnement', {
         method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE, Authorization: 'Bearer ' + s.access_token }, body: '{}'
       }).then(function (r) { if (!r.ok) throw {}; return r.json(); })
-        .then(function (etat) { afficher(s.user, etat); });
+        .then(function (etat) { afficher(s.user, etat, s.access_token); });
     }).catch(function (x) { erreur(x && x.refus ? T.refus : T.reseau); })
       .then(function () { $('btn').disabled = false; });
   });
 
-  function afficher(user, etat) {
+  function afficher(user, etat, jeton) {
     $('connexion').hidden = true; $('etat').hidden = false;
     $('bonjour').textContent = T.bonjour + (user.email || '');
     var s = etat && etat.statut;
     if (s === 'offert') { $('msg-offert').hidden = false; return; }
     if (s === 'actif' && etat.peut_ecrire) {
       $('msg-actif').hidden = false;
+      fetch(SB + '/rest/v1/rpc/mon_parrainage', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE, Authorization: 'Bearer ' + jeton }, body: '{}'
+      }).then(function (r) { if (!r.ok) throw {}; return r.json(); }).then(function (p) {
+        if (p && p.code) { $('parrain-code').textContent = p.code; $('parrain-credits').textContent = T.credits(p.nb || 0, p.credits_cents || 0); $('parrain').hidden = false; }
+        else { $('parrain-bientot').hidden = false; }
+      }).catch(function () {});
       if (etat.periode_fin) $('prochain').textContent = T.prochain(new Date(etat.periode_fin).toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' }));
       return;
     }
