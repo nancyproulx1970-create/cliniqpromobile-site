@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+# Bascule du site au lancement (1er janvier 2027). Préparé le 9/12/2026,
+# à publier le 31/12 au soir seulement, après : Google Play en production,
+# App Store approuvé, et accord de Nancy sur les images.
+# Chaque remplacement doit trouver EXACTEMENT le nombre attendu, sinon arrêt.
+import glob, re, sys, os
+os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
+GP = 'https://play.google.com/store/apps/details?id=ca.cliniqpromobile.app'
+AS = 'https://apps.apple.com/ca/app/id6832005545'
+erreurs = []
+
+def remplacer(fichiers, avant, apres, attendu=None, regex=False):
+    total = 0
+    for f in fichiers:
+        s = open(f, encoding='utf-8').read()
+        n = len(re.findall(avant, s)) if regex else s.count(avant)
+        if n:
+            s = re.sub(avant, apres, s) if regex else s.replace(avant, apres)
+            open(f, 'w', encoding='utf-8').write(s)
+        total += n
+    if attendu is not None and total != attendu:
+        erreurs.append(f'{total} au lieu de {attendu} : {avant[:80]}')
+    return total
+
+FR = [f for f in glob.glob('*.html')]
+EN = [f for f in glob.glob('en/*.html')]
+
+# 1. Bloc d'appel à l'action au bas des pages
+remplacer(FR, "<h2>Lancement le 1er janvier 2027</h2><p>Voyez l'application écran par écran, puis réservez votre place&nbsp;: nous vous écrirons dès l'ouverture.</p>",
+          "<h2>Essayez CliniQ Pro gratuitement</h2><p>Voyez l'application écran par écran, puis installez-la&nbsp;: 14 jours d'essai gratuit, sans carte de crédit.</p>", 55)
+remplacer(FR, '<a class="btn" href="inscription.html" style="background:#FFFFFF;color:#15302F">Réservez votre place</a>',
+          '<a class="btn" href="index.html#telecharger" style="background:#FFFFFF;color:#15302F">Installer l\'application</a>', 55)
+remplacer(FR, '<p style="font-weight:700">Inscrivez-vous avant le 1er janvier&nbsp;: essai gratuit de 14 jours + 10&nbsp;$ de rabais sur votre premier paiement.</p>', '', 55)
+remplacer(EN, "<h2>Launching January 1, 2027</h2><p>See the app screen by screen, then reserve your spot: we'll write to you as soon as it opens.</p>",
+          "<h2>Try CliniQ Pro for free</h2><p>See the app screen by screen, then install it: 14-day free trial, no credit card.</p>", 56)
+remplacer(EN, '<a class="btn" href="sign-up.html" style="background:#FFFFFF;color:#15302F">Reserve your spot</a>',
+          '<a class="btn" href="index.html#telecharger" style="background:#FFFFFF;color:#15302F">Install the app</a>', 56)
+remplacer(EN, '<p style="font-weight:700">Sign up before January 1: 14-day free trial + $10 off your first payment.</p>', '', 56)
+
+# 2. Descriptions (moteurs de recherche)
+remplacer(FR, 'Essai gratuit de 14 jours + 10 $ de rabais en vous inscrivant avant le 1er janvier.', 'Essai gratuit de 14 jours, sans carte de crédit.')
+remplacer(FR, 'Essai gratuit de 14 jours + 10 $ de rabais avant le 1er janvier.', 'Essai gratuit de 14 jours, sans carte de crédit.')
+remplacer(EN, '14-day free trial + $10 off when you sign up before January 1.', '14-day free trial, no credit card.')
+
+# 3. Textes datés
+remplacer(FR, 'Lancement le 1er janvier 2027.</td>', 'Offerte depuis le 1er janvier 2027.</td>', 2)
+remplacer(EN, 'Launches January 1, 2027.</td>', 'Available since January 1, 2027.</td>', 2)
+remplacer(FR, '<strong>Limites :</strong> lancement le 1er janvier 2027 ;', '<strong>Limites :</strong>', 1)
+remplacer(EN, '<strong>Limits:</strong> launches January 1, 2027;', '<strong>Limits:</strong>', 2)
+remplacer(FR, 'CliniQ Pro est offerte sur Android et sur iPhone ou iPad, en français et en anglais, à compter du 1er janvier 2027.',
+          'CliniQ Pro est offerte sur Android et sur iPhone ou iPad, en français et en anglais.', 2)
+remplacer(FR, "L'abonnement se fait sur ce site, en ligne, à partir du 1er janvier 2027.", "L'abonnement se fait sur ce site, en ligne.", 1)
+remplacer(EN, 'You subscribe on this website, online, starting January 1, 2027.', 'You subscribe on this website, online.', 1)
+remplacer(FR, "Au lancement, elle sera offerte dans Google Play et l'App Store.", "Elle est offerte dans Google Play et l'App Store.", 1)
+remplacer(FR, "Au lancement, elle sera offerte dans Google Play et l&#x27;App Store.", "Elle est offerte dans Google Play et l&#x27;App Store.", 1)
+remplacer(EN, 'At launch, it will be available on Google Play and the App Store.', 'It is available on Google Play and the App Store.', 2)
+remplacer(FR, '<a href="fermeture-compte.html">Fermer mon compte</a> avant le lancement.', '<a href="fermeture-compte.html">Fermer mon compte</a>.', 1)
+remplacer(EN, '<a href="close-account.html">Close my account</a> page before launch.', '<a href="close-account.html">Close my account</a> page.', 1)
+
+# 4. Accueil : haut de page et section « Téléchargez »
+for f, L in (('index.html', 'fr'), ('en/index.html', 'en')):
+    s = open(f, encoding='utf-8').read()
+    # compte à rebours retiré
+    s2 = re.sub(r'<div id="decompte".*?</div>\n', '', s, count=1, flags=re.S)
+    if s2 == s: erreurs.append(f'{f} : compte à rebours introuvable')
+    s = s2
+    if L == 'fr':
+        pairs = [
+          ('<a href="inscription.html" style="text-decoration: none; background: #0E5E5C; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 17px 28px; border-radius: 999px">Réservez votre place</a>',
+           f'<a href="{GP}" rel="noopener" style="text-decoration: none; background: #0E5E5C; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 17px 28px; border-radius: 999px">Google Play</a>\n<a href="{AS}" rel="noopener" style="text-decoration: none; background: #15302F; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 17px 28px; border-radius: 999px">App Store</a>'),
+          ('Essai gratuit de 14 jours, sans carte de crédit. Inscrivez-vous avant le 1er janvier&nbsp;: 10&nbsp;$ de rabais.', 'Essai gratuit de 14 jours, sans carte de crédit.'),
+          ('<p class="haut-note" style="margin: -8px 0 0; font-size: 14px; color: #56666A; max-width: 34em">Nous vous écrirons avant le lancement, avec le guide pour bien démarrer. Vos coordonnées servent seulement à vous écrire au sujet de CliniQ Pro.</p>\n', ''),
+          ('Pour Android et iPhone, en préparation. En français et en anglais.', 'Pour Android et iPhone, en français et en anglais.'),
+          ('<span style="display: inline-flex; flex-direction: column; background: #0E5E5C; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">Android · bientôt sur</span><span style="font-size: 22px; font-weight: 800">Google Play</span></span>',
+           f'<a href="{GP}" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #0E5E5C; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">Android · disponible sur</span><span style="font-size: 22px; font-weight: 800">Google Play</span></a>'),
+          ('<span style="display: inline-flex; flex-direction: column; background: #15302F; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">iPhone · bientôt sur</span><span style="font-size: 22px; font-weight: 800">l\'App Store</span></span>',
+           f'<a href="{AS}" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #15302F; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">iPhone et iPad · disponible sur</span><span style="font-size: 22px; font-weight: 800">l\'App Store</span></a>'),
+        ]
+    else:
+        pairs = [
+          ('<a href="sign-up.html" style="text-decoration: none; background: #0E5E5C; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 17px 28px; border-radius: 999px">Reserve your spot</a>',
+           f'<a href="{GP}&hl=en_CA" rel="noopener" style="text-decoration: none; background: #0E5E5C; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 17px 28px; border-radius: 999px">Google Play</a>\n<a href="{AS}" rel="noopener" style="text-decoration: none; background: #15302F; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 17px 28px; border-radius: 999px">App Store</a>'),
+          ('14-day free trial, no credit card. Sign up before January 1: $10 off.', '14-day free trial, no credit card.'),
+          ("<p class=\"haut-note\" style=\"margin: -8px 0 0; font-size: 14px; color: #56666A; max-width: 34em\">We'll write to you before the launch, with the getting-started guide. Your contact details are used only to write to you about CliniQ Pro.</p>\n", ''),
+          ('For Android and iPhone, in preparation. In English and French.', 'For Android and iPhone, in English and French.'),
+          ('<span style="display: inline-flex; flex-direction: column; background: #0E5E5C; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">Android · coming soon to</span><span style="font-size: 22px; font-weight: 800">Google Play</span></span>',
+           f'<a href="{GP}&hl=en_CA" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #0E5E5C; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">Android · get it on</span><span style="font-size: 22px; font-weight: 800">Google Play</span></a>'),
+          ('<span style="display: inline-flex; flex-direction: column; background: #15302F; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">iPhone · coming soon to</span><span style="font-size: 22px; font-weight: 800">the App Store</span></span>',
+           f'<a href="{AS}" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #15302F; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">iPhone and iPad · download on</span><span style="font-size: 22px; font-weight: 800">the App Store</span></a>'),
+        ]
+    if pairs:
+        for a, b in pairs:
+            if s.count(a) != 1: erreurs.append(f'{f} : {s.count(a)} fois : {a[:70]}')
+            s = s.replace(a, b)
+    open(f, 'w', encoding='utf-8').write(s)
+
+if erreurs:
+    print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+print('OK')
+
+# 5. Pages d'inscription d'avant le lancement → renvoient aux boutiques (accueil)
+REDIR = '''<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CliniQ Pro</title>
+<meta http-equiv="refresh" content="0; url={cible}">
+<link rel="canonical" href="https://www.cliniqpromobile.ca/{canon}">
+</head>
+<body style="font-family:system-ui,sans-serif;padding:32px">
+<p>{texte} <a href="{cible}">{lien}</a></p>
+</body>
+</html>
+'''
+open('inscription.html', 'w', encoding='utf-8').write(REDIR.format(lang='fr-CA', cible='index.html#telecharger', canon='',
+    texte="CliniQ Pro est offerte dans Google Play et l'App Store.", lien="Installer l'application"))
+open('en/sign-up.html', 'w', encoding='utf-8').write(REDIR.format(lang='en-CA', cible='index.html#telecharger', canon='en/',
+    texte='CliniQ Pro is available on Google Play and the App Store.', lien='Install the app'))
+n = remplacer(['sitemap.xml'], r'\s*<url>\s*<loc>https://www\.cliniqpromobile\.ca/(en/sign-up|inscription)\.html</loc>.*?</url>', '', regex=True)
+if n != 2: erreurs.append(f'sitemap : {n} au lieu de 2')
+
+# 6. llms.txt et bulle d'aide
+remplacer(['llms.txt'], "Lancement pour tout le monde le 1er janvier 2027, sur Android et iPhone, avec un essai gratuit de 14 jours sans carte de crédit. Il n'y a pas de programme de test ouvert au public : l'avant-première de décembre 2026 est réservée à un groupe de testeuses et testeurs déjà choisi.",
+          'Offerte depuis le 1er janvier 2027 sur Android et iPhone (Google Play et App Store), avec un essai gratuit de 14 jours sans carte de crédit.', 1)
+remplacer(['llms.txt'], 'Launch for everyone on January 1, 2027, on Android and iPhone, with a 14-day free trial, no credit card. There is no public test program: the December 2026 preview is limited to an already selected group of testers.',
+          'Available since January 1, 2027 on Android and iPhone (Google Play and App Store), with a 14-day free trial, no credit card.', 1)
+remplacer(['js/aide.js'], "'Quand est le lancement ?'", "'Comment installer l’application ?'", 1)
+remplacer(['js/aide.js'], "'When does it launch?'", "'How do I install the app?'", 1)
+
+if erreurs:
+    print('ARRÊT (partie 2) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+print('OK (partie 2)')
