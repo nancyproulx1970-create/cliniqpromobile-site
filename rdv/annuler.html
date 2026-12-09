@@ -21,7 +21,7 @@ button:disabled{opacity:.6}button:focus-visible{outline:3px solid #F39C12;outlin
   var ti=document.getElementById('titre'),tx=document.getElementById('texte'),b=document.getElementById('b');
   history.replaceState(null,'',location.pathname);
   function appel(conf){return fetch(API,{method:'POST',headers:{apikey:CLE,'Content-Type':'application/json'},body:JSON.stringify({action:'annuler',jeton:jeton,confirmer:conf})}).then(function(r){return r.json();});}
-  function heure(x){var p=(x||'').split(':');return EN?((+p[0]%12||12)+':'+p[1]+(+p[0]<12?' a.m.':' p.m.')):(+p[0]+' h'+(p[1]==='00'?'':' '+p[1]));}
+  function heure(x){var p=(x||'').split(':');return EN?((+p[0]%12||12)+':'+p[1]+(+p[0]<12?' AM':' PM')):(+p[0]+' h'+(p[1]==='00'?'':' '+p[1]));}
   function montrer(r){
     if(r&&r.annulee){ti.textContent=T.ok;tx.textContent=T.okt;b.hidden=true;return;}
     if(r&&r.apercu){ti.textContent=T.t;var d=new Date(r.date+'T12:00:00');

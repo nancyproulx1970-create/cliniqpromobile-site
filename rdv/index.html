@@ -105,7 +105,7 @@ document.getElementById('chargement').textContent=T.charge;
 function el(t,a,k){var e=document.createElement(t);if(a)for(var x in a){if(x==='text')e.textContent=a[x];else if(x==='on')for(var v in a.on)e.addEventListener(v,a.on[v]);else e.setAttribute(x,a[x]);}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
 function rpc(nom,corps){return fetch(API+'/rest/v1/rpc/'+nom,{method:'POST',headers:{apikey:CLE,'Content-Type':'application/json'},body:JSON.stringify(corps)}).then(function(r){if(!r.ok)throw r;return r.json();});}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function heureLisible(h){var p=h.split(':');return EN?((+p[0]%12||12)+':'+p[1]+(+p[0]<12?' a.m.':' p.m.')):(+p[0]+' h'+(p[1]==='00'?'':' '+p[1]));}
+function heureLisible(h){var p=h.split(':');return EN?((+p[0]%12||12)+':'+p[1]+(+p[0]<12?' AM':' PM')):(+p[0]+' h'+(p[1]==='00'?'':' '+p[1]));}
 function prix(v){if(v==null)return '';return EN?('$'+Number(v).toFixed(2)):(Number(v).toFixed(2).replace('.',',')+' $');}
 function jourLisible(s){var d=new Date(s+'T12:00:00');return T.jours[d.getDay()]+' '+d.getDate()+' '+T.mois[d.getMonth()];}
 
