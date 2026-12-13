@@ -10,6 +10,9 @@ on:
   push:
     branches: [repetition-20261213]
 
+permissions:
+  contents: write
+
 jobs:
   repeter:
     runs-on: ubuntu-latest
@@ -45,6 +48,16 @@ jobs:
             printf '%-32s %s\n' "$t" "$(grep -rlF -- "$t" --include='*.html' . | wc -l)"
           done
           echo "sitemap telecharger : $(grep -c 'telecharger.html' sitemap.xml || true)"
+          echo "::endgroup::"
+
+      - name: CE QUI RESTE — les fichiers, pas seulement le nombre
+        if: always()
+        run: |
+          echo "::group::RESTES"
+          for t in "Réservez votre place" "Reserve your spot" "avant le 1er janvier" "before January 1" "Lancement le 1er janvier" "Launching January 1" "10 $ de rabais" "$10 off" "seront publiées avant le lancement" "will be published before"; do
+            echo "--- $t"
+            grep -rlF -- "$t" --include="*.html" --include="*.txt" --include="*.json" . || echo "    (aucun)"
+          done
           echo "::endgroup::"
 
       - name: Enregistrer le resultat sur la branche jetable
