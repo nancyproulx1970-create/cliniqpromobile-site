@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+# ╔════════════════════════════════════════════════════════════════════════╗
+# ║  ⛔ NE PAS FUSIONNER LA BRANCHE lancement-2027-01-01 DANS main.         ║
+# ║                                                                        ║
+# ║  Elle contient le site DEJA BASCULE, dans son etat du 9 decembre 2026.  ║
+# ║  La fusionner ferait revenir le site a cette date : essaye le 13/12,    ║
+# ║  ca donne 13 conflits, tous sur les pages corrigees depuis.             ║
+# ║                                                                        ║
+# ║  CE QU'IL FAUT FAIRE, et rien d'autre :                                 ║
+# ║      git clone <depot>            # ou, si clone superficiel :          ║
+# ║      git fetch --unshallow        # sinon « unrelated histories »       ║
+# ║      git checkout main && git pull
+# ║      git checkout origin/lancement-2027-01-01 -- outils/   # LE SCRIPT  ║
+# ║      python outils/lancement_1er_janvier.py
+# ║      git diff                     # RELIRE avant de pousser            ║
+# ╚════════════════════════════════════════════════════════════════════════╝
 # Bascule du site au lancement (1er janvier 2027). Préparé le 9/12/2026,
 # à publier le 31/12 au soir seulement, après : Google Play en production,
 # App Store approuvé, et accord de Nancy sur les images.
@@ -105,7 +120,13 @@ REDIR = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>CliniQ Pro</title>
+<title>{titre}</title>
+<meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{titre}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="https://www.cliniqpromobile.ca/{canon}">
+<meta property="og:image" content="https://www.cliniqpromobile.ca/img/{og_img}partage.jpg">
 <meta http-equiv="refresh" content="0; url={cible}">
 <link rel="canonical" href="https://www.cliniqpromobile.ca/{canon}">
 </head>
@@ -114,10 +135,17 @@ REDIR = '''<!DOCTYPE html>
 </body>
 </html>
 '''
-open('inscription.html', 'w', encoding='utf-8').write(REDIR.format(lang='fr-CA', cible='index.html#telecharger', canon='',
-    texte="CliniQ Pro est offerte dans Google Play et l'App Store.", lien="Installer l'application"))
-open('en/sign-up.html', 'w', encoding='utf-8').write(REDIR.format(lang='en-CA', cible='index.html#telecharger', canon='en/',
-    texte='CliniQ Pro is available on Google Play and the App Store.', lien='Install the app'))
+# Correctif du 13/12 : on renvoie vers la PAGE DE TELECHARGEMENT de la meme langue,
+# pas vers l'ancre de l'accueil, et avec un vrai titre, une description et og: — sinon
+# l'ancien lien partage montre un apercu vide et un onglet qui dit seulement « CliniQ Pro ».
+open('inscription.html', 'w', encoding='utf-8').write(REDIR.format(lang='fr-CA', cible='telecharger.html', canon='telecharger.html',
+    titre='Télécharger CliniQ Pro | CliniQ Pro', og_img='',
+    desc="Téléchargez CliniQ Pro sur Android et iPhone. Offerte partout au Canada, avec un essai gratuit de 14 jours, sans carte de crédit.",
+    texte="CliniQ Pro est offerte dans Google Play et l'App Store.", lien="Aller à la page Télécharger"))
+open('en/sign-up.html', 'w', encoding='utf-8').write(REDIR.format(lang='en-CA', cible='download.html', canon='en/download.html',
+    titre='Download CliniQ Pro | CliniQ Pro', og_img='en/',
+    desc='Download CliniQ Pro for Android, iPhone and iPad. Available across Canada, with a 14-day free trial and no credit card.',
+    texte='CliniQ Pro is available on Google Play and the App Store.', lien='Go to the Download page'))
 n = remplacer(['sitemap.xml'], r'\s*<url>\s*<loc>https://www\.cliniqpromobile\.ca/(en/sign-up|inscription)\.html</loc>.*?</url>', '', regex=True)
 if n != 2: erreurs.append(f'sitemap : {n} au lieu de 2')
 
@@ -181,6 +209,28 @@ elif '</urlset>' in sm:
 else:
     erreurs.append('sitemap.xml : </urlset> introuvable, les deux pages de telechargement ne sont pas ajoutees')
 
+# 8. LA FAQ : la REPONSE ENTIERE, pas seulement sa derniere phrase.
+#    Repetition du 13/12 : remplacer la seule derniere phrase laissait la reponse
+#    se CONTREDIRE — « elle n'apparait pas encore dans la recherche des magasins »
+#    suivi de « Elle est offerte dans Google Play et l'App Store ». Et comme chaque
+#    reponse est ecrite deux fois (texte visible + JSON-LD), il faut les deux.
+remplacer(['faq.html'], "<p>Pendant l&#x27;avant-première, l&#x27;app est distribuée aux testeuses et testeurs par le test de Google Play (Android) et par TestFlight (iPhone et iPad) : ouvrez le lien d&#x27;invitation reçu pour l&#x27;installer ou la mettre à jour (elle n&#x27;apparaît pas encore dans la recherche des magasins). Au lancement, elle sera offerte dans Google Play et l&#x27;App Store. Il faut Android 7.0 ou plus récent, ou iOS 15.5 ou plus récent.</p>",
+          "<p>CliniQ Pro s&#x27;installe depuis Google Play (Android) et depuis l&#x27;App Store (iPhone et iPad) : cherchez « CliniQ Pro », ou utilisez les liens de la page <a href=\"telecharger.html\">Télécharger</a>. Les mises à jour arrivent ensuite par la boutique, comme pour vos autres applications. Il faut Android 7.0 ou plus récent, ou iOS 15.5 ou plus récent.</p>", 1)
+remplacer(['faq.html'], "Pendant l'avant-première, l'app est distribuée aux testeuses et testeurs par le test de Google Play (Android) et par TestFlight (iPhone et iPad) : ouvrez le lien d'invitation reçu pour l'installer ou la mettre à jour (elle n'apparaît pas encore dans la recherche des magasins). Au lancement, elle sera offerte dans Google Play et l'App Store. Il faut Android 7.0 ou plus récent, ou iOS 15.5 ou plus récent.",
+          "CliniQ Pro s'installe depuis Google Play (Android) et depuis l'App Store (iPhone et iPad) : cherchez « CliniQ Pro », ou utilisez les liens de la page Télécharger. Les mises à jour arrivent ensuite par la boutique, comme pour vos autres applications. Il faut Android 7.0 ou plus récent, ou iOS 15.5 ou plus récent.", 1)
+remplacer(['en/faq.html'], "<p>During the early access, the app is distributed to testers through Google Play testing (Android) and TestFlight (iPhone and iPad): open the invitation link you received to install or update it (it does not appear in store search yet). At launch, it will be available on Google Play and the App Store. It requires Android 7.0 or newer, or iOS 15.5 or newer.</p>",
+          "<p>CliniQ Pro installs from Google Play (Android) and from the App Store (iPhone and iPad): search for “CliniQ Pro”, or use the links on the <a href=\"download.html\">Download</a> page. Updates then arrive through the store, like your other apps. It requires Android 7.0 or newer, or iOS 15.5 or newer.</p>", 1)
+remplacer(['en/faq.html'], "During the early access, the app is distributed to testers through Google Play testing (Android) and TestFlight (iPhone and iPad): open the invitation link you received to install or update it (it does not appear in store search yet). At launch, it will be available on Google Play and the App Store. It requires Android 7.0 or newer, or iOS 15.5 or newer.",
+          "CliniQ Pro installs from Google Play (Android) and from the App Store (iPhone and iPad): search for “CliniQ Pro”, or use the links on the Download page. Updates then arrive through the store, like your other apps. It requires Android 7.0 or newer, or iOS 15.5 or newer.", 1)
+
+# 9. Les deux phrases au FUTUR sur les durees de conservation (FR et EN).
+#    La promesse est tenue depuis le 12/12 : les 90 jours et les 30 jours sont a la
+#    page « Fermer mon compte ». La phrase, elle, parlait encore d'avant le lancement.
+#    Les durees sont recopiees MOT POUR MOT de fermeture-compte.html / close-account.html.
+remplacer(['infirmieres-auxiliaires-hors-quebec-pratique-privee.html'], "Les durées de conservation après la fermeture d&#x27;un compte seront publiées à la page <a href=\"fermeture-compte.html\">Fermer mon compte</a> avant le lancement. D&#x27;ici là, c&#x27;est vous qui vous assurez de garder vos dossiers pendant la durée exigée par votre ordre.",
+          "Les durées de conservation après la fermeture d&#x27;un compte sont publiées à la page <a href=\"fermeture-compte.html\">Fermer mon compte</a> : vous gardez 90&nbsp;jours pour consulter et exporter vos dossiers si votre accès prend fin sans que vous fermiez votre compte, et dans les 30 jours qui suivent une fermeture nous vous remettons vos dossiers sans frais, par un lien sécurisé. C&#x27;est vous qui vous assurez de garder vos dossiers pendant la durée exigée par votre ordre.", 1)
+remplacer(['en/software-rpn-lpn-rn-private-practice.html'], "Retention periods after an account is closed will be published on the <a href=\"close-account.html\">Close my account</a> page before launch. Until then, you are responsible for keeping your records for the period your regulator requires.",
+          "Retention periods after an account is closed are published on the <a href=\"close-account.html\">Close my account</a> page: you have 90 days to view and export your records if your access ends without you closing your account, and within 30 days of a closure we give you your records free of charge through a secure link. You are responsible for keeping your records for the period your regulator requires.", 1)
 if erreurs:
     print('ARRÊT (partie 2) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
 print('OK (partie 2)')
