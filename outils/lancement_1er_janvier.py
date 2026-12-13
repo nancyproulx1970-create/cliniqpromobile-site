@@ -129,6 +129,58 @@ remplacer(['llms.txt'], 'Launch for everyone on January 1, 2027, on Android and 
 remplacer(['js/aide.js'], "'Quand est le lancement ?'", "'Comment installer l’application ?'", 1)
 remplacer(['js/aide.js'], "'When does it launch?'", "'How do I install the app?'", 1)
 
+# 7. Pages de téléchargement : le bloc « Disponible le 1er janvier » devient les
+#    deux boutons des boutiques. Les marqueurs sont dans les pages depuis le
+#    13/12 ; si l'un d'eux manque, c'est que quelqu'un a touché au bloc et on
+#    s'arrête plutôt que d'écrire à côté.
+DEB = '<!-- BOUTONS-BOUTIQUES-DEBUT -->'
+FIN = '<!-- BOUTONS-BOUTIQUES-FIN -->'
+
+BOUTONS_FR = (
+    '<div style="display:flex;flex-wrap:wrap;gap:14px;margin:18px 0">'
+    f'<a href="{GP}&hl=fr_CA" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #0E5E5C; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">Android · disponible sur</span><span style="font-size: 22px; font-weight: 800">Google Play</span></a>'
+    f'<a href="{AS}" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #15302F; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">iPhone et iPad · téléchargez dans</span><span style="font-size: 22px; font-weight: 800">l\'App Store</span></a>'
+    '</div>'
+    '<p style="margin:0 0 18px">Essai gratuit de 14 jours, sans carte de crédit.</p>'
+)
+BOUTONS_EN = (
+    '<div style="display:flex;flex-wrap:wrap;gap:14px;margin:18px 0">'
+    f'<a href="{GP}&hl=en_CA" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #0E5E5C; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">Android · get it on</span><span style="font-size: 22px; font-weight: 800">Google Play</span></a>'
+    f'<a href="{AS}" rel="noopener" style="text-decoration: none; display: inline-flex; flex-direction: column; background: #15302F; color: #FFFFFF; border-radius: 16px; padding: 14px 24px; min-width: 220px"><span style="font-size: 14px; opacity: .85">iPhone and iPad · download on</span><span style="font-size: 22px; font-weight: 800">the App Store</span></a>'
+    '</div>'
+    '<p style="margin:0 0 18px">14-day free trial, no credit card.</p>'
+)
+
+for fichier, boutons in (('telecharger.html', BOUTONS_FR), ('en/download.html', BOUTONS_EN)):
+    if not os.path.exists(fichier):
+        erreurs.append(f'{fichier} : absente — la branche telechargement-20261213 n\'a pas ete fusionnee dans main')
+        continue
+    s = open(fichier, encoding='utf-8').read()
+    if s.count(DEB) != 1 or s.count(FIN) != 1:
+        erreurs.append(f'{fichier} : marqueurs {s.count(DEB)}/{s.count(FIN)} au lieu de 1/1')
+        continue
+    d = s.index(DEB)
+    f = s.index(FIN) + len(FIN)
+    s = s[:d] + boutons + s[f:]
+    open(fichier, 'w', encoding='utf-8').write(s)
+
+# Et elles entrent dans le sitemap le jour du lancement, pas avant : d'ici la,
+# aucune page n'y renvoie, donc il n'y a rien a desindexer. Meme forme que les
+# autres lignes du fichier : une URL par ligne, <lastmod>, et les trois hreflang.
+import datetime
+JOUR = datetime.date.today().isoformat()
+LIGNES = (
+    f'<url><loc>https://www.cliniqpromobile.ca/telecharger.html</loc><lastmod>{JOUR}</lastmod><xhtml:link rel="alternate" hreflang="fr-CA" href="https://www.cliniqpromobile.ca/telecharger.html"/><xhtml:link rel="alternate" hreflang="en-CA" href="https://www.cliniqpromobile.ca/en/download.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.cliniqpromobile.ca/telecharger.html"/></url>\n'
+    f'<url><loc>https://www.cliniqpromobile.ca/en/download.html</loc><lastmod>{JOUR}</lastmod><xhtml:link rel="alternate" hreflang="fr-CA" href="https://www.cliniqpromobile.ca/telecharger.html"/><xhtml:link rel="alternate" hreflang="en-CA" href="https://www.cliniqpromobile.ca/en/download.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.cliniqpromobile.ca/telecharger.html"/></url>\n'
+)
+sm = open('sitemap.xml', encoding='utf-8').read()
+if 'telecharger.html' in sm:
+    pass  # deja ajoutees : on relance le script sans rien casser
+elif '</urlset>' in sm:
+    open('sitemap.xml', 'w', encoding='utf-8').write(sm.replace('</urlset>', LIGNES + '</urlset>'))
+else:
+    erreurs.append('sitemap.xml : </urlset> introuvable, les deux pages de telechargement ne sont pas ajoutees')
+
 if erreurs:
     print('ARRÊT (partie 2) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
 print('OK (partie 2)')
