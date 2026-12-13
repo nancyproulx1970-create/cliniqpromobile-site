@@ -11,7 +11,7 @@
     erreur: 'The assistant is not available right now. Write to us at support@cliniqpromobile.ca.',
     autres: 'Other topics', retour: '← Topics',
     cats: [
-      ['💲 Pricing and trial', ['How much does it cost?', 'Is there a free trial?', 'Can I cancel anytime?', 'When does it launch?']],
+      ['💲 Pricing and trial', ['How much does it cost?', 'Is there a free trial?', 'Can I cancel anytime?', 'How do I install the app?']],
       ['🩺 My profession', ['Is it for my profession?', 'Does it work for a clinic and home visits?', 'Does it work outside Quebec?']],
       ['📱 Features', ['What does the app do?', 'How does mileage work?', 'What about receipts and taxes?', 'Does it work without a network?']],
       ['🔒 Security', ['Is my data secure?', 'Where is my data hosted?', 'Does it help with privacy laws?']],
@@ -25,7 +25,7 @@
     erreur: 'L’assistant n’est pas disponible pour le moment. Écrivez-nous à soutien@cliniqpromobile.ca.',
     autres: 'Autres sujets', retour: '← Sujets',
     cats: [
-      ['💲 Prix et essai', ['Combien ça coûte ?', 'Y a-t-il un essai gratuit ?', 'Puis-je annuler quand je veux ?', 'Quand est le lancement ?']],
+      ['💲 Prix et essai', ['Combien ça coûte ?', 'Y a-t-il un essai gratuit ?', 'Puis-je annuler quand je veux ?', 'Comment installer l’application ?']],
       ['🩺 Mon métier', ['Est-ce pour mon métier ?', 'Ça marche pour une clinique et à domicile ?', 'Ça marche hors du Québec ?']],
       ['📱 Les fonctions', ['Que fait l\u2019application ?', 'Comment marche le kilométrage ?', 'Et les reçus et les taxes ?', 'Ça marche sans réseau ?']],
       ['🔒 La sécurité', ['Mes données sont-elles protégées ?', 'Où sont hébergées mes données ?', 'Ça m\u2019aide pour la Loi 25 ?']],
