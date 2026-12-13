@@ -14,6 +14,25 @@
 # ║      python outils/lancement_1er_janvier.py
 # ║      git diff                     # RELIRE avant de pousser            ║
 # ╚════════════════════════════════════════════════════════════════════════╝
+#
+# ─────────────────────────────────────────────────────────────────────────
+# LES MOTIFS DE CE FICHIER SONT ECRITS EN ECHAPPEMENTS (\uXXXX), ET C EST VOULU.
+#
+# Repetition du 13/12/2026, troisieme essai : trois remplacements francais
+# rendaient « 0 au lieu de 1 » alors que le texte avait l air identique. La page
+# porte une ESPACE INSECABLE (U+00A0) avant les deux-points — « (iPhone et
+# iPad)\u00a0: » — et le motif tape a la main avait une espace normale. Les
+# anglais passaient, faute de typographie francaise.
+#
+# Donc, pour tout nouveau remplacement :
+#   1. EXTRAIRE le texte du fichier vise, ne jamais le retaper ;
+#   2. l ECRIRE en \uXXXX pour tout ce qui n est pas ASCII imprimable.
+# On gagne les deux coups : le motif est exact, et il reste LISIBLE dans la
+# source au lieu de porter des caracteres que personne ne voit. Un caractere
+# invisible dans un motif coute une soiree ; dans le fichier publie, il casse
+# silencieusement un nettoyage de texte — c est arrive le meme jour a versGsm7,
+# la fonction qui nettoie justement les textos.
+# ─────────────────────────────────────────────────────────────────────────
 # Bascule du site au lancement (1er janvier 2027). Préparé le 9/12/2026,
 # à publier le 31/12 au soir seulement, après : Google Play en production,
 # App Store approuvé, et accord de Nancy sur les images.
