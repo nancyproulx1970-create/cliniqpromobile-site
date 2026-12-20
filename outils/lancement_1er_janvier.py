@@ -43,6 +43,7 @@ remplacer(FR, 'Essai gratuit de 14 jours + 10 $ de rabais avant le 1er janvier.'
 remplacer(EN, '14-day free trial + $10 off when you sign up before January 1.', '14-day free trial, no credit card.')
 
 # 3. Textes datés
+# (20/12 : « durées de conservation … avant le lancement » déjà corrigé dans main, retiré d'ici.)
 remplacer(FR, 'Lancement le 1er janvier 2027.</td>', 'Offerte depuis le 1er janvier 2027.</td>', 2)
 remplacer(EN, 'Launches January 1, 2027.</td>', 'Available since January 1, 2027.</td>', 2)
 remplacer(FR, '<strong>Limites :</strong> lancement le 1er janvier 2027 ;', '<strong>Limites :</strong>', 1)
@@ -54,8 +55,6 @@ remplacer(EN, 'You subscribe on this website, online, starting January 1, 2027.'
 remplacer(FR, "Au lancement, elle sera offerte dans Google Play et l'App Store.", "Elle est offerte dans Google Play et l'App Store.", 1)
 remplacer(FR, "Au lancement, elle sera offerte dans Google Play et l&#x27;App Store.", "Elle est offerte dans Google Play et l&#x27;App Store.", 1)
 remplacer(EN, 'At launch, it will be available on Google Play and the App Store.', 'It is available on Google Play and the App Store.', 2)
-remplacer(FR, '<a href="fermeture-compte.html">Fermer mon compte</a> avant le lancement.', '<a href="fermeture-compte.html">Fermer mon compte</a>.', 1)
-remplacer(EN, '<a href="close-account.html">Close my account</a> page before launch.', '<a href="close-account.html">Close my account</a> page.', 1)
 
 # 4. Accueil : haut de page et section « Téléchargez »
 for f, L in (('index.html', 'fr'), ('en/index.html', 'en')):
@@ -184,3 +183,38 @@ else:
 if erreurs:
     print('ARRÊT (partie 2) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
 print('OK (partie 2)')
+
+# ---------------------------------------------------------------------------
+# Partie 3 (ajoutée le 20/12/2026, revue du site) : ce que les parties 1 et 2
+# laissaient au passé : la réponse « Comment installer » de la FAQ en entier,
+# l'en-tête des deux pages de téléchargement, et leur FAQPage sans texte visible.
+import json
+erreurs = []
+INST_FR = ("Cherchez CliniQ Pro dans Google Play ou dans l'App Store pour l'installer ; les mises à jour "
+           "arrivent ensuite par la boutique. Il faut Android 11 ou plus récent, ou iOS 15.5 ou plus récent.")
+INST_EN = ("Search for CliniQ Pro on Google Play or the App Store to install it; updates then come through "
+           "the store. It requires Android 11 or newer, or iOS 15.5 or newer.")
+remplacer(['faq.html'], r"Pendant l'avant-première, .*?iOS 15\.5 ou plus récent\.", INST_FR, 1, regex=True)
+remplacer(['faq.html'], r"Pendant l&#x27;avant-première, .*?iOS 15\.5 ou plus récent\.", INST_FR.replace("'", "&#x27;"), 1, regex=True)
+remplacer(['en/faq.html'], r"During the early access, .*?iOS 15\.5 or newer\.", INST_EN, 2, regex=True)
+remplacer(['telecharger.html'], 'Offerte partout au Canada le 1er janvier 2027, avec', 'Offerte partout au Canada, avec', 2)
+remplacer(['en/download.html'], 'Available across Canada on January 1, 2027, with', 'Available across Canada, with', 2)
+for fichier in ('telecharger.html', 'en/download.html'):
+    s = open(fichier, encoding='utf-8').read()
+    m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', s, re.S)
+    try:
+        bloc = json.loads(m.group(2))
+        garde = [b for b in bloc if b.get('@type') != 'FAQPage'] if isinstance(bloc, list) else bloc
+        if not isinstance(bloc, list) or len(garde) != len(bloc) - 1:
+            raise ValueError('FAQPage introuvable')
+        s = s[:m.start(2)] + json.dumps(garde, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
+        open(fichier, 'w', encoding='utf-8').write(s)
+    except Exception as e:
+        erreurs.append(f'{fichier} : JSON-LD {e}')
+for fichier in ('faq.html', 'en/faq.html', 'telecharger.html', 'en/download.html'):
+    for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(fichier, encoding='utf-8').read(), re.S):
+        try: json.loads(b)
+        except Exception as e: erreurs.append(f'{fichier} : JSON-LD invalide après la partie 3 ({e})')
+if erreurs:
+    print('ARRÊT (partie 3) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+print('OK (partie 3)')
