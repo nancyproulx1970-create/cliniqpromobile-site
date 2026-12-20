@@ -77,7 +77,7 @@ var API='https://anzgkxmxkcetzbtjttuh.supabase.co', CLE='sb_publishable_18AM9kOI
 var q=new URLSearchParams(location.search);
 var EN=(q.get('lang')||navigator.language||'fr').toLowerCase().indexOf('en')===0;
 document.documentElement.lang=EN?'en-CA':'fr-CA';
-// LOT 397 (Nancy 24/11) : bouton pour changer de langue (la page suit la langue du téléphone par défaut).
+// LOT 397 : bouton pour changer de langue (la page suit la langue du téléphone par défaut).
 (function(){var b=document.createElement('button');b.type='button';b.className='langue';b.textContent=EN?'Français':'English';b.setAttribute('lang',EN?'fr':'en');
   b.onclick=function(){var u=new URL(location.href);u.searchParams.set('lang',EN?'fr':'en');location.replace(u.toString());};document.body.insertBefore(b,document.body.firstChild);})();
 var T=EN?{
@@ -125,9 +125,9 @@ if(q.get('p')&&/^[a-z0-9-]+$/.test(slug))history.replaceState(null,'','/rdv/'+sl
 var DEMO=q.get('demo')==='1';
 var S={page:null,lieu:null,service:null,jour:null,heure:null,heures:{}};
 
-function demoPage(){return Promise.resolve({nom:'Camille Exemple',titre:'Infirmière auxiliaire en soins podologiques',ordre:'OIIAQ',telephone:'555-0100',delai_annulation_heures:24,
+function demoPage(){return Promise.resolve({nom:'Camille Exemple',titre:'Infirmière auxiliaire en soins podologiques',ordre:'OIIAQ',telephone:'555-555-0100',delai_annulation_heures:24,
  conditions_fr:'Toute annulation doit être faite au moins 24 h à l’avance, en ligne avec le lien reçu par courriel ou par téléphone.',conditions_en:'Please cancel at least 24 hours in advance.',
- lieux:[{id:'a',nom:'Résidence Les Érables',type:'chsld',ville:'Ville-Exemple',adresse:'1000 rue Exemple, Ville-Exemple, QC',lien_court:'jardins',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60},{id:'s2',nom:'Coupe d’ongles',duree:30,prix:40}]},
+ lieux:[{id:'a',nom:'Résidence Exemple',type:'chsld',ville:'Ville-Exemple',adresse:'1000 rue Exemple, Ville-Exemple, QC',lien_court:'jardins',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60},{id:'s2',nom:'Coupe d’ongles',duree:30,prix:40}]},
         {id:'b',nom:'Clinique Exemple',type:'clinique',ville:'Ville-Exemple',adresse:'200 rue Exemple, Ville-Exemple, QC',lien_court:'clinique',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60}]}]});}
 function demoHeures(){var o={},d=new Date();for(var i=1;i<14;i++){var x=new Date(d);x.setDate(d.getDate()+i);if(x.getDay()===2||x.getDay()===4)o[iso(x)]=['08:00','08:45','09:30','10:15','13:00','13:45'];}return Promise.resolve(o);}
 
@@ -150,12 +150,12 @@ function dessiner(){
   var p=S.page;app.innerHTML='';
   app.appendChild(el('h1',{text:p.nom}));
   if(p.titre)app.appendChild(el('p',{class:'sous',text:p.titre}));
-  // 30/11 (Nancy) : l'Ordre professionnel sous le nom, pour rassurer la famille.
+  // 30/11 : l'Ordre professionnel sous le nom, pour rassurer la famille.
   if(p.ordre)app.appendChild(el('p',{class:'ordre',text:T.membre+p.ordre}));
-  // 24/11 (Nancy) : téléphone sous le titre, touchable.
+  // 24/11 : téléphone sous le titre, touchable.
   if(p.telephone)app.appendChild(el('p',{class:'telpro'},[T.telLib,el('a',{href:'tel:'+p.telephone.replace(/[^0-9+]/g,''),text:p.telephone})]));
   var noms=p.lieux.map(function(l){return l.nom;}).join(', ');
-  // 24/11 (Nancy) : un seul centre -> son nom en gros, pour voir tout de suite si c'est celui du parent.
+  // 24/11 : un seul centre -> son nom en gros, pour voir tout de suite si c'est celui du parent.
   if(p.lieux.length===1){var l1=p.lieux[0];
     app.appendChild(el('div',{class:'centre'},[el('small',{text:T.offert}),el('b',{text:l1.nom}),l1.ville?el('span',{text:l1.ville}):null,adresseLieu(l1),noteResidents(l1)]));
     app.appendChild(el('div',{class:'avis'},[T.paiement+' ',
@@ -181,9 +181,9 @@ function dessiner(){
   app.appendChild(el('h2',{text:p.lieux.length>1?T.heure:T.heure.replace(/^3/,'2')}));
   var zone=el('div',{id:'zoneHeures'});app.appendChild(zone);dessinerHeures();pied();
 }
-// 30/11 (Nancy) : adresse du lieu + lien « Itinéraire » (Google Maps).
+// 30/11 : adresse du lieu + lien « Itinéraire » (Google Maps).
 function adresseLieu(l){if(!l||!l.adresse)return null;var a=l.adresse;if(l.ville&&a.toLowerCase().indexOf(l.ville.toLowerCase())<0)a+=', '+l.ville;return el('p',{class:'adr'},[a,el('a',{href:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a),target:'_blank',rel:'noopener',text:T.itin})]);}
-// 30/11 (Nancy) : CHSLD et résidences : rendez-vous réservés aux personnes qui y habitent.
+// 30/11 : CHSLD et résidences : rendez-vous réservés aux personnes qui y habitent.
 function noteResidents(l){return l&&(l.type==='chsld'||l.type==='rpa')?el('p',{class:'resid',text:T.residents}):null;}
 function pied(){app.appendChild(el('p',{class:'pied',text:T.pied}));}
 function chargerHeures(){
@@ -201,13 +201,13 @@ function dessinerHeures(){
     [el('small',{text:T.jours[d.getDay()]}),el('b',{text:d.getDate()+' '+T.mois[d.getMonth()]})]));});
   z.appendChild(bande);
   var g=el('div',{class:'heures'});
-  // 24/11 (Nancy) : aujourd'hui sans heure en ligne -> inviter à appeler.
+  // 24/11 : aujourd'hui sans heure en ligne -> inviter à appeler.
   if(!(S.heures[S.jour]||[]).length){var tel=S.page.telephone||'';z.appendChild(el('p',{class:'vide'},[T.auj,tel?el('a',{href:'tel:'+tel.replace(/[^0-9+]/g,''),text:tel}):'','.']));return;}
   (S.heures[S.jour]||[]).forEach(function(h){g.appendChild(el('button',{class:'heure',type:'button',text:heureLisible(h),on:{click:function(){S.heure=h;ouvrirFormulaire();}}}));});
   z.appendChild(g);
 }
 function ouvrir(){voile.classList.add('ouvert');document.body.style.overflow='hidden';var f=fen.querySelector('input,button');if(f)f.focus();}
-// LOT 397 (Nancy 24/11) : récapitulatif à garder (capture d'écran) après la réservation.
+// LOT 397 : récapitulatif à garder (capture d'écran) après la réservation.
 function dateLongue(s){var d=new Date(s+'T12:00:00');return d.toLocaleDateString(EN?'en-CA':'fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 function recap(rec,cou){var b=el('div',{class:'recap'});
   function ligne(k,v){if(v)b.appendChild(el('p',{},[el('strong',{text:k+' : '}),v]));}
@@ -229,7 +229,7 @@ function recap(rec,cou){var b=el('div',{class:'recap'});
   x.appendChild(el('p',{text:cou?T.recu+cou+'. '+T.annuler:T.annulerTel+(S.page.telephone||'')+'.'}));
   var w=el('div');w.appendChild(b);w.appendChild(x);return w;}
 function fermer(){voile.classList.remove('ouvert');document.body.style.overflow='';liberer();}
-// LOT 397 (Nancy 24/11) : fermer, reculer ou recharger rend l'heure retenue
+// LOT 397 : fermer, reculer ou recharger rend l'heure retenue
 // tout de suite (sinon elle restait cachée 10 minutes, même pour la personne).
 function liberer(id){id=id||S.retenue;S.retenue=null;try{sessionStorage.removeItem('rdvRetenue');}catch(e){}
   if(!id||DEMO)return Promise.resolve();
@@ -270,7 +270,7 @@ function ouvrirFormulaire(){
   ouvrir();
 
   function champ(lbl,type,id,auto){var i=el('input',{type:type,id:id,autocomplete:auto||'off'});if(type==='text'){i.spellcheck=false;i.setAttribute('autocapitalize','words');i.setAttribute('autocorrect','off');}if(type==='tel'){i.setAttribute('inputmode','tel');i.addEventListener('input',function(){i.value=formatTel(i.value);});}return [el('label',{for:id,text:lbl}),i];}
-  // LOT 397 (Nancy 24/11) : téléphone écrit comme dans l'app, (444) 555-8888.
+  // LOT 397 : téléphone écrit comme dans l'app, (444) 555-8888.
   function formatTel(v){var d=v.replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);if(d.length>10)return v;if(d.length<4)return d;if(d.length<7)return '('+d.slice(0,3)+') '+d.slice(3);return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);}
   function construire(){
     corps.innerHTML='';
@@ -284,9 +284,9 @@ function ouvrirFormulaire(){
     document.getElementById('fNomP').addEventListener('blur',verifierDossier);
     if(proche){corps.appendChild(el('h3',{style:'margin-top:20px;font-size:16px',text:T.vosCoord}));
       champ(T.votreNom,'text','fNomR','name').forEach(function(x){corps.appendChild(x);});
-      // LOT 397 (Nancy 24/11) : le personnel du centre donne seulement son nom et son téléphone.
+      // LOT 397 : le personnel du centre donne seulement son nom et son téléphone.
       if(!perso)champ(T.lien,'text','fLien').forEach(function(x){corps.appendChild(x);});}
-    // 24/11 (Nancy) : le personnel du centre ne donne pas de téléphone (on rejoint la famille, pas l'employée).
+    // 24/11 : le personnel du centre ne donne pas de téléphone (on rejoint la famille, pas l'employée).
     if(!perso)champ(T.tel,'tel','fTel','tel').forEach(function(x){corps.appendChild(x);});
     if(!perso)champ(T.courriel,'email','fCourriel','email').forEach(function(x){corps.appendChild(x);});
     if(perso){F.rappel='aucun';corps.appendChild(el('p',{class:'sous',id:'fNotePerso',style:'margin-top:12px;font-size:14px;display:none',text:T.notePerso}));}
@@ -307,7 +307,7 @@ function ouvrirFormulaire(){
   function verifierDossier(){
     var nom=(document.getElementById('fNomP')||{}).value||'', ch=centre?((document.getElementById('fChambre')||{}).value||''):'-';
     if(nom.trim().length<3||!ch.trim())return F.pour==='personnel'?Promise.resolve():undefined;
-    // LOT 397 (Nancy 24/11) : le personnel du centre est arrêté tout de suite pour un nouveau résident
+    // LOT 397 : le personnel du centre est arrêté tout de suite pour un nouveau résident
     // (ou sans consentement aux soins) : c'est la famille qui réserve et donne les consentements.
     // 01/12/2026 (sécurité, Loi 25) : la page ne demande plus au serveur si le résident est au dossier
     // (un inconnu pouvait le savoir) ; la confirmation répond pareil dans tous les cas (« Demande transmise »).
@@ -336,7 +336,7 @@ function ouvrirFormulaire(){
   }
   function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
   function marquer(id,ok){var e=document.getElementById(id);if(e)e.classList.toggle('err',!ok);return ok;}
-  // LOT 397 (Nancy 24/11) : courriel obligatoire seulement pour un rappel par courriel.
+  // LOT 397 : courriel obligatoire seulement pour un rappel par courriel.
   function etiqCourriel(){var l=document.querySelector('label[for=fCourriel]');if(l)l.textContent=T.courriel+(F.rappel==='courriel'?'':' '+T.facultatif);}
   function envoyer(){
     var msg=document.getElementById('fMsg');msg.textContent='';
