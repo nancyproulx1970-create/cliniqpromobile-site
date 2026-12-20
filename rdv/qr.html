@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid #F39C12;outline-offset:3px}
     document.getElementById('contenu').style.display = 'none';
     var e = document.getElementById('erreur'); e.textContent = T.err; e.style.display = 'block'; return;
   }
-  var url = 'https://cliniqpromobile.ca/rdv/' + s + (l ? '/' + l : '');
+  var url = 'https://www.cliniqpromobile.ca/rdv/' + s + (l ? '/' + l : '');
   var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   var mods = qr.getModuleCount(), marge = 4, taille = 1600, cell = Math.floor(taille / (mods + marge * 2));
   var cote = cell * (mods + marge * 2), bas = n ? 260 : 0;

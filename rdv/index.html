@@ -125,10 +125,10 @@ if(q.get('p')&&/^[a-z0-9-]+$/.test(slug))history.replaceState(null,'','/rdv/'+sl
 var DEMO=q.get('demo')==='1';
 var S={page:null,lieu:null,service:null,jour:null,heure:null,heures:{}};
 
-function demoPage(){return Promise.resolve({nom:'Nancy Proulx',titre:'Infirmière auxiliaire en soins podologiques',ordre:'OIIAQ',telephone:'438-341-5120',delai_annulation_heures:24,
+function demoPage(){return Promise.resolve({nom:'Camille Exemple',titre:'Infirmière auxiliaire en soins podologiques',ordre:'OIIAQ',telephone:'555-0100',delai_annulation_heures:24,
  conditions_fr:'Toute annulation doit être faite au moins 24 h à l’avance, en ligne avec le lien reçu par courriel ou par téléphone.',conditions_en:'Please cancel at least 24 hours in advance.',
- lieux:[{id:'a',nom:'CHSLD Les Jardins',type:'chsld',ville:'Boucherville',adresse:'1000 rue des Jardins, Boucherville, QC',lien_court:'jardins',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60},{id:'s2',nom:'Coupe d’ongles',duree:30,prix:40}]},
-        {id:'b',nom:'Clinique Pieds Santé',type:'clinique',ville:'Varennes',adresse:'200 rue Principale, Varennes, QC',lien_court:'clinique',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60}]}]});}
+ lieux:[{id:'a',nom:'Résidence Les Érables',type:'chsld',ville:'Ville-Exemple',adresse:'1000 rue Exemple, Ville-Exemple, QC',lien_court:'jardins',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60},{id:'s2',nom:'Coupe d’ongles',duree:30,prix:40}]},
+        {id:'b',nom:'Clinique Exemple',type:'clinique',ville:'Ville-Exemple',adresse:'200 rue Exemple, Ville-Exemple, QC',lien_court:'clinique',services:[{id:'s1',nom:'Soins podologiques',duree:45,prix:60}]}]});}
 function demoHeures(){var o={},d=new Date();for(var i=1;i<14;i++){var x=new Date(d);x.setDate(d.getDate()+i);if(x.getDay()===2||x.getDay()===4)o[iso(x)]=['08:00','08:45','09:30','10:15','13:00','13:45'];}return Promise.resolve(o);}
 
 function charger(){
