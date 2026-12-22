@@ -29,6 +29,11 @@ if EN_LIGNE == 'android':
         ("Google Play and the App Store", "Google Play (the App Store is coming soon)"),
         ("(Google Play et App Store)", "(Google Play ; App Store bientôt)"),
         ("(Google Play and App Store)", "(Google Play; App Store coming soon)"),
+        # Partie 3 (FAQ « Installer ») :
+        ("dans Google Play ou dans l'App Store", "dans Google Play (bientôt dans l'App Store)"),
+        ("dans Google Play ou dans l&#x27;App Store", "dans Google Play (bientôt dans l&#x27;App Store)"),
+        ("dans Google Play ou dans l’App Store", "dans Google Play (bientôt dans l’App Store)"),
+        ("on Google Play or the App Store", "on Google Play (App Store coming soon)"),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -39,6 +44,11 @@ else:
         ("Google Play and the App Store", "the App Store (Google Play is coming soon)"),
         ("(Google Play et App Store)", "(App Store ; Google Play bientôt)"),
         ("(Google Play and App Store)", "(App Store; Google Play coming soon)"),
+        # Partie 3 (FAQ « Installer ») :
+        ("dans Google Play ou dans l'App Store", "dans l'App Store (bientôt dans Google Play)"),
+        ("dans Google Play ou dans l&#x27;App Store", "dans l&#x27;App Store (bientôt dans Google Play)"),
+        ("dans Google Play ou dans l’App Store", "dans l’App Store (bientôt dans Google Play)"),
+        ("on Google Play or the App Store", "on the App Store (Google Play coming soon)"),
     ]
     CARTE = {('fr', 'Android'): "Android · bientôt sur", ('en', 'Android'): "Android · coming soon on"}
 
