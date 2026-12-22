@@ -302,3 +302,37 @@ if erreurs:
     print('ARRÊT (partie 5) — à vérifier :'); print('\n'.join(erreurs))
     print(REMETTRE); sys.exit(1)
 print(f'OK (partie 5) : {nclic} pages comptent les clics, provenance suivie sur {nvia} pages')
+
+# ---------------------------------------------------------------- partie 6 (22/12/2026)
+# Politique de confidentialité : le compteur de clics de la partie 5. Texte APPROUVÉ PAR NANCY le
+# 22/12 (recopié mot pour mot), vrai à partir du 1er janvier seulement. Ajouté après la phrase sur les
+# données anonymisées du site, et la date de la politique passe au 1er janvier 2027.
+erreurs = []
+POLITIQUE = (
+    ('confidentialite.html',
+     'origine de la visite, langue, type d’appareil sans adresse IP et identifiant.</p></li>',
+     'origine de la visite, langue, type d’appareil sans adresse IP et identifiant. '
+     'Lorsque Vous cliquez sur le lien vers Google Play ou l\'App Store, nous comptons ce clic de façon anonyme. '
+     'Pour Google Play, nous transmettons aussi à Google la source générale de Votre visite '
+     '(par exemple « facebook » ou « google »), sans nom, courriel ni identifiant.</p></li>',
+     '<p><em>Dernière mise à jour : 10 décembre 2026</em></p>',
+     '<p><em>Dernière mise à jour : 1er janvier 2027</em></p>'),
+    ('en/privacy.html',
+     'language and type of device, without IP address or identifier.</p></li>',
+     'language and type of device, without IP address or identifier. '
+     'When You click the link to Google Play or the App Store, we count that click anonymously. '
+     'For Google Play, we also send Google the general source of Your visit '
+     '(for example, "facebook" or "google"), with no name, email or identifier.</p></li>',
+     '<p><em>Last updated: December 10, 2026</em></p>',
+     '<p><em>Last updated: January 1, 2027</em></p>'),
+)
+for f, avant, apres, date_avant, date_apres in POLITIQUE:
+    s = open(f, encoding='utf-8').read()
+    if s.count(avant) != 1: erreurs.append(f'{f} : phrase des données anonymisées trouvée {s.count(avant)} fois (1 attendue)')
+    if s.count(date_avant) != 1: erreurs.append(f'{f} : date de la politique trouvée {s.count(date_avant)} fois (1 attendue)')
+    if erreurs: continue
+    open(f, 'w', encoding='utf-8').write(s.replace(avant, apres).replace(date_avant, date_apres))
+if erreurs:
+    print('ARRÊT (partie 6) — à vérifier :'); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
+print('OK (partie 6) : politique de confidentialité, FR et EN (compteur de clics, date du 1er janvier 2027)')
