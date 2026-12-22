@@ -892,3 +892,72 @@ if erreurs:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 10) : {len(TEXTES)} pages (case postale et conditions, appareils et réservation en ligne, fin de l\'essai sur iPhone, 90 jours, accueil au présent) — EN ATTENTE du oui de Nancy')
+
+# ---------------------------------------------------------------- partie 11 (22/12/2026) — décision de Nancy (Oui, 22/12)
+# Retrait de la promesse du PARRAINAGE, FR et EN. Aucune tâche ne crée les codes ni les crédits en production
+# (examen A, point A8 : la migration 20261209210000_parrainage renvoie à une « tâche planifiée chaque nuit » qui
+# n'existe pas) : le site ne promet donc plus rien tant que la vraie fonction n'existe pas (D-2, plus tard).
+#   a) tarifs.html / en/pricing.html : la section « Parrainage » / “Referrals” (titre + paragraphe) ;
+#   b) abonnement.html / en/subscribe.html : les deux blocs cachés (code, « sera prêt demain matin »), le texte
+#      « Déjà n parrainages… » / “n referrals so far…” et l'appel à mon_parrainage (plus aucun appel au serveur).
+# Restent, VOULUS : l'article « Rabais » des conditions (conditions.html, en/terms.html), mot pour mot comme la
+# version v7 servie par l'app (il décrit un rabais, il ne promet rien) ; « referral » au sens médical (dietitian-
+# software, speech-therapy). Aucune page retirée ; sitemap.xml et llms.txt inchangés (ils ne le mentionnaient pas) ;
+# aucun JSON-LD ne le mentionnait (le contrôle final le revérifie quand même, JSON-LD compris).
+# Tout en mémoire : si un seul compte n'est pas exact, rien n'est écrit par la partie 11.
+erreurs = []
+TEXTES = {}
+P11 = (
+    ('tarifs.html',
+     '<h2>Parrainage</h2>\n<p>Une ou un collègue s\'abonne grâce à vous&nbsp;? Cette personne a 10 $ de rabais sur son premier paiement, et vous, 10 $ de rabais sur votre prochaine facture. Une fois abonnée ou abonné, votre code de parrainage est sur la page <a href="abonnement.html">Abonnement</a>&nbsp;: la personne l\'entre au moment de payer.</p>\n'),
+    ('en/pricing.html',
+     '<h2>Referrals</h2>\n<p>A colleague subscribes thanks to you? They get $10 off their first payment, and you get $10 off your next invoice. Once you subscribe, your referral code is on the <a href="subscribe.html">Subscribe</a> page: they enter it when they pay.</p>\n'),
+    ('abonnement.html',
+     '<div id="parrain" class="ok" hidden><strong>Parrainage</strong><br>Votre code&nbsp;: <strong id="parrain-code"></strong><br>Une ou un collègue l\'entre au moment de payer son abonnement&nbsp;: cette personne a 10&nbsp;$ de rabais sur son premier paiement, et vous, 10&nbsp;$ de rabais sur votre prochaine facture. <span id="parrain-credits"></span></div>\n'
+     '<div id="parrain-bientot" class="ok" hidden><strong>Parrainage</strong><br>Votre code de parrainage sera prêt demain matin, sur cette page.</div>\n'),
+    ('abonnement.html',
+     "    credits: function (n, c) { return n > 0 ? 'Déjà ' + n + ' parrainage' + (n > 1 ? 's' : '') + ', ' + (c / 100).toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) + ' de rabais.' : ''; },\n"),
+    ('en/subscribe.html',
+     '<div id="parrain" class="ok" hidden><strong>Referral</strong><br>Your code: <strong id="parrain-code"></strong><br>A colleague enters it when they pay for a subscription: they get $10 off their first payment, and you get $10 off your next invoice. <span id="parrain-credits"></span></div>\n'
+     '<div id="parrain-bientot" class="ok" hidden><strong>Referral</strong><br>Your referral code will be ready tomorrow morning, on this page.</div>\n'),
+    ('en/subscribe.html',
+     "    credits: function (n, c) { return n > 0 ? n + ' referral' + (n > 1 ? 's' : '') + ' so far, ' + (c / 100).toLocaleString('en-CA', { style: 'currency', currency: 'CAD' }) + ' off.' : ''; },\n"),
+)
+APPEL = ("      fetch(SB + '/rest/v1/rpc/mon_parrainage', {\n"
+         "        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE, Authorization: 'Bearer ' + jeton }, body: '{}'\n"
+         "      }).then(function (r) { if (!r.ok) throw {}; return r.json(); }).then(function (p) {\n"
+         "        if (p && p.code) { $('parrain-code').textContent = p.code; $('parrain-credits').textContent = T.credits(p.nb || 0, p.credits_cents || 0); $('parrain').hidden = false; }\n"
+         "        else { $('parrain-bientot').hidden = false; }\n"
+         "      }).catch(function () {});\n")
+for f, avant in P11 + (('abonnement.html', APPEL), ('en/subscribe.html', APPEL)):
+    _r(f, avant, '', 1)
+# Contrôle final : toute mention restante, sur TOUT ce qui se publie (pages FR et EN, rdv/, llms.txt, js/, sitemap.xml),
+# texte visible ET JSON-LD. Seules restent les mentions voulues ci-dessus, au compte exact ; une nouvelle mention
+# ailleurs (ou un compte différent) arrête la partie 11 sans rien écrire.
+RESTE_PERMIS = {('conditions.html', 'parrain'): 1,          # art. 6.1 « Rabais. Un rabais (parrainage, code promotionnel)… »
+                ('en/terms.html', 'referral'): 1,           # art. 6.1 “Discounts. A discount (referral, promotional code)…”
+                ('en/dietitian-software.html', 'referral'): 1,   # « une référence » (sens médical)
+                ('en/speech-therapy.html', 'referral'): 1}       # idem
+MOTS = ('parrain', 'filleul', 'referral', 'referee', 'refer a colleague', 'mon_parrainage',
+        '10 $ de rabais', '10&nbsp;$ de rabais', '10 $ de rabais', '$10 off')
+publies = [x.replace(os.sep, '/') for x in glob.glob('*.html') + glob.glob('en/*.html') + glob.glob('rdv/*.html') + glob.glob('js/*.js')] \
+          + [x for x in ('llms.txt', 'sitemap.xml', 'robots.txt') if os.path.exists(x)]
+for f in publies:
+    t = (TEXTES[f] if f in TEXTES else open(f, encoding='utf-8').read()).lower()
+    for m in MOTS:
+        k = t.count(m.lower()); permis = RESTE_PERMIS.get((f, m), 0)
+        if k != permis: erreurs.append(f'{f} : « {m} » {k} fois au lieu de {permis}')
+for (f, m), k in RESTE_PERMIS.items():
+    if f not in publies: erreurs.append(f'{f} : page absente (aucune page ne doit disparaître)')
+for f in ('tarifs.html', 'en/pricing.html', 'abonnement.html', 'en/subscribe.html'):
+    if f not in TEXTES: erreurs.append(f'{f} : pas modifiée par la partie 11')
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 11 ({e})')
+if erreurs:
+    print("ARRÊT (partie 11) — rien n'a été écrit par la partie 11 ; à vérifier :"); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 11) : {len(TEXTES)} pages (retrait de la promesse du parrainage, FR et EN ; conditions inchangées) — oui de Nancy du 22/12')
