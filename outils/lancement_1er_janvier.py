@@ -5,7 +5,8 @@
 # Chaque remplacement doit trouver EXACTEMENT le nombre attendu, sinon arrêt.
 import glob, re, sys, os
 REMETTRE = ('Des fichiers ont pu être écrits. AVANT de relancer, remettre le site sans rien perdre : '
-            'git status (regarder), puis git stash -u (tout est mis de côté, récupérable par git stash pop).')
+            "git status (regarder), puis git stash push -u -- . ':(exclude)outils' "
+            '(tout est mis de côté SAUF les scripts, récupérable par git stash pop).')
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
 GP = 'https://play.google.com/store/apps/details?id=ca.cliniqpromobile.app'
 AS = 'https://apps.apple.com/ca/app/id6832005545'
