@@ -611,12 +611,12 @@ print(f'OK (partie 8) : {len(TEXTES)} pages (guide, noms de boutons, parcours d\
 erreurs = []
 P9 = {
     'abonnement.html': {
-        'apple': '<div id="msg-actif-apple" class="ok" hidden>Votre abonnement est actif. Il est payé par l&#x27;App Store&nbsp;: pour le gérer ou l&#x27;annuler, sur votre iPhone ou iPad, ouvrez Réglages → votre nom → Abonnements.</div>',
+        'apple': '<div id="msg-actif-apple" class="ok" hidden>Votre abonnement est actif. Il est payé par l&#x27;App Store&nbsp;: pour le gérer ou l&#x27;annuler, sur votre iPhone ou iPad, ouvrez Réglages → votre nom → Abonnements. Vous payez plutôt sur ce site&nbsp;? <a href="https://billing.stripe.com/p/login/00wdRb1P0enlfZGassbV600" rel="nofollow">Gérer mon abonnement</a>.</div>',
         'fin': '<p id="msg-fin-abonnement" class="avis" hidden>Votre abonnement est terminé. Vos dossiers sont là&nbsp;: abonnez-vous de nouveau pour continuer à ajouter des rendez-vous, des notes et des reçus. Sans abonnement, ils restent consultables et exportables en lecture seule pendant 90 jours.</p>',
         'termine_debut': '<p id="msg-termine" class="avis" hidden>Votre essai est terminé.',
     },
     'en/subscribe.html': {
-        'apple': '<div id="msg-actif-apple" class="ok" hidden>Your subscription is active. It is paid through the App Store: to manage or cancel it, on your iPhone or iPad, open Settings → your name → Subscriptions.</div>',
+        'apple': '<div id="msg-actif-apple" class="ok" hidden>Your subscription is active. It is paid through the App Store: to manage or cancel it, on your iPhone or iPad, open Settings → your name → Subscriptions. Paying on this website instead? <a href="https://billing.stripe.com/p/login/00wdRb1P0enlfZGassbV600" rel="nofollow">Manage my subscription</a>.</div>',
         'fin': '<p id="msg-fin-abonnement" class="avis" hidden>Your subscription has ended. Your records are there: subscribe again to keep adding appointments, notes and receipts. Without a subscription, they stay viewable and exportable in read-only mode for 90 days.</p>',
         'termine_debut': '<p id="msg-termine" class="avis" hidden>Your trial has ended.',
     },
@@ -632,7 +632,8 @@ for f, t in P9.items():
     s = s[:j] + '\n' + t['apple'] + s[j:]
     js_a = "      $('msg-actif').hidden = false;\n"
     if s.count(js_a) != 1: erreurs.append(f'{f} : affichage de msg-actif trouvé {s.count(js_a)} fois'); continue
-    s = s.replace(js_a, "      $(etat.source === 'apple' ? 'msg-actif-apple' : 'msg-actif').hidden = false;\n")
+    # Contre-audit (m1) : pas de bloc de parrainage pour une abonnée App Store (le crédit va à une facture Stripe).
+    s = s.replace(js_a, "      $(etat.source === 'apple' ? 'msg-actif-apple' : 'msg-actif').hidden = false;\n      if (etat.source === 'apple') return;\n")
     # b) le message de fin d'abonnement, juste avant celui de fin d'essai.
     if s.count(t['termine_debut']) != 1: erreurs.append(f'{f} : msg-termine trouvé {s.count(t["termine_debut"])} fois'); continue
     s = s.replace(t['termine_debut'], t['fin'] + '\n' + t['termine_debut'])

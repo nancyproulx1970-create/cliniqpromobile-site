@@ -50,7 +50,7 @@ if EN_LIGNE == 'android':
         (" (sur iPhone et iPad\u00a0: «\u00a0Abonnement requis\u00a0»)", ""),
         (" (on iPhone and iPad: “Subscription required”)", ""),
         ("Si vous vous abonnez dans l'application sur iPhone ou iPad, par l'App Store, le prix est de",
-         "Bientôt sur iPhone et iPad : si vous vous abonnez dans l'application, par l'App Store, le prix sera de"),
+         "Bientôt sur iPhone et iPad&nbsp;: si vous vous abonnez dans l'application, par l'App Store, le prix sera de"),
         ("If you subscribe in the app on iPhone or iPad, through the App Store, the price is",
          "Coming soon on iPhone and iPad: if you subscribe in the app, through the App Store, the price will be"),
     ]
@@ -120,7 +120,7 @@ if EN_LIGNE == 'android':
     for f in fichiers:
         if f in TEXTES:
             t = TEXTES[f]
-            if re.search(r'(vous pouvez aussi vous abonner dans l(\'|&#x27;|’)application|you can also subscribe in the app)', t):
+            if re.search(r'(vous pouvez aussi vous abonner dans l(\'|&#x27;|’)application|you can also subscribe in the app)', t, re.I):
                 erreurs.append(f"{f} : une phrase promet encore l'abonnement dans l'app iPhone")
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
