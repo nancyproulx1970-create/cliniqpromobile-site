@@ -306,7 +306,8 @@ print(f'OK (partie 5) : {nclic} pages comptent les clics, provenance suivie sur 
 # ---------------------------------------------------------------- partie 6 (22/12/2026)
 # Politique de confidentialité : le compteur de clics de la partie 5. Texte APPROUVÉ PAR NANCY le
 # 22/12 (recopié mot pour mot), vrai à partir du 1er janvier seulement. Ajouté après la phrase sur les
-# données anonymisées du site, et la date de la politique passe au 1er janvier 2027.
+# données anonymisées du site, et la date de la politique passe au 1er janvier 2027. L'entrée « Ce qui a changé le
+# 1er janvier 2027 » (texte approuvé le 22/12) va AU-DESSUS de celle du 10 décembre, qui reste (elle est datée).
 erreurs = []
 POLITIQUE = (
     ('confidentialite.html',
@@ -315,16 +316,26 @@ POLITIQUE = (
      'Lorsque Vous cliquez sur le lien vers Google Play ou l\'App Store, nous comptons ce clic de façon anonyme. '
      'Pour Google Play, nous transmettons aussi à Google la source générale de Votre visite '
      '(par exemple « facebook » ou « google »), sans nom, courriel ni identifiant.</p></li>',
-     '<p><em>Dernière mise à jour : 10 décembre 2026</em></p>',
-     '<p><em>Dernière mise à jour : 1er janvier 2027</em></p>'),
+     '<p><em>Dernière mise à jour : 10 décembre 2026</em></p>\n<h2 class="disp" id="ce-qui-a-change">Ce qui a changé le 10 décembre 2026</h2>',
+     '<p><em>Dernière mise à jour : 1er janvier 2027</em></p>\n'
+     '<h2 class="disp" id="ce-qui-a-change-2027">Ce qui a changé le 1er janvier 2027</h2>\n'
+     '<p>Le site compte maintenant, de façon anonyme, les clics vers Google Play et l\'App Store. '
+     'Pour Google Play, la source générale de la visite est aussi transmise à Google, sans nom, courriel ni identifiant. '
+     'Le reste de la politique est inchangé.</p>\n'
+     '<h2 class="disp" id="ce-qui-a-change">Ce qui a changé le 10 décembre 2026</h2>'),
     ('en/privacy.html',
      'language and type of device, without IP address or identifier.</p></li>',
      'language and type of device, without IP address or identifier. '
      'When You click the link to Google Play or the App Store, we count that click anonymously. '
      'For Google Play, we also send Google the general source of Your visit '
      '(for example, "facebook" or "google"), with no name, email or identifier.</p></li>',
-     '<p><em>Last updated: December 10, 2026</em></p>',
-     '<p><em>Last updated: January 1, 2027</em></p>'),
+     '<p><em>Last updated: December 10, 2026</em></p>\n<h2 id="what-changed">What changed on December 10, 2026</h2>',
+     '<p><em>Last updated: January 1, 2027</em></p>\n'
+     '<h2 id="what-changed-2027">What changed on January 1, 2027</h2>\n'
+     '<p>The website now counts clicks to Google Play and the App Store anonymously. '
+     'For Google Play, the general source of the visit is also sent to Google, with no name, email or identifier. '
+     'The rest of this policy is unchanged.</p>\n'
+     '<h2 id="what-changed">What changed on December 10, 2026</h2>'),
 )
 for f, avant, apres, date_avant, date_apres in POLITIQUE:
     s = open(f, encoding='utf-8').read()
@@ -335,4 +346,23 @@ for f, avant, apres, date_avant, date_apres in POLITIQUE:
 if erreurs:
     print('ARRÊT (partie 6) — à vérifier :'); print('\n'.join(erreurs))
     print(REMETTRE); sys.exit(1)
-print('OK (partie 6) : politique de confidentialité, FR et EN (compteur de clics, date du 1er janvier 2027)')
+print('OK (partie 6) : politique de confidentialité, FR et EN (compteur de clics, entrée du 1er janvier 2027, date)')
+
+# ---------------------------------------------------------------- partie 7 (22/12/2026)
+# Page d'abonnement : sous « Il vous reste X jours d'essai gratuit… », seulement quand l'essai est en cours
+# (même condition que ce message), une phrase approuvée par Nancy le 22/12 : l'abonnement commence au paiement.
+erreurs = []
+for f, phrase in (('abonnement.html', "Votre abonnement commence dès le paiement, même s'il vous reste des jours d'essai."),
+                  ('en/subscribe.html', 'Your subscription starts as soon as you pay, even if you still have trial days left.')):
+    s = open(f, encoding='utf-8').read()
+    p_avant = '<p id="msg-essai" class="avis" hidden></p>'
+    js_avant = "$('msg-essai').textContent = T.essai(etat.jours_restants || 0); $('msg-essai').hidden = false; }"
+    if s.count(p_avant) != 1: erreurs.append(f'{f} : paragraphe msg-essai trouvé {s.count(p_avant)} fois'); continue
+    if s.count(js_avant) != 1: erreurs.append(f'{f} : affichage de msg-essai trouvé {s.count(js_avant)} fois'); continue
+    s = s.replace(p_avant, p_avant + '\n<p id="msg-essai-paiement" class="petit" hidden>' + phrase + '</p>')
+    s = s.replace(js_avant, js_avant[:-1] + "$('msg-essai-paiement').hidden = false; }")
+    open(f, 'w', encoding='utf-8').write(s)
+if erreurs:
+    print('ARRÊT (partie 7) — à vérifier :'); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
+print('OK (partie 7) : page d\'abonnement, FR et EN (l\'abonnement commence au paiement)')
