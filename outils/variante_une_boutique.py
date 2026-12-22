@@ -53,6 +53,9 @@ if EN_LIGNE == 'android':
          "Bientôt sur iPhone et iPad&nbsp;: si vous vous abonnez dans l'application, par l'App Store, le prix sera de"),
         ("If you subscribe in the app on iPhone or iPad, through the App Store, the price is",
          "Coming soon on iPhone and iPad: if you subscribe in the app, through the App Store, the price will be"),
+        # Partie 10 de la bascule (EN ATTENTE du oui de Nancy, 22/12) : la phrase des appareils.
+        ("iPhone, iPad et Android", "Android (bientôt sur iPhone et iPad)"),
+        ("iPhone, iPad and Android", "Android (coming soon on iPhone and iPad)"),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -68,6 +71,9 @@ else:
         ("dans Google Play ou dans l&#x27;App Store", "dans l&#x27;App Store (bientôt dans Google Play)"),
         ("dans Google Play ou dans l’App Store", "dans l’App Store (bientôt dans Google Play)"),
         ("on Google Play or the App Store", "on the App Store (Google Play coming soon)"),
+        # Partie 10 de la bascule (EN ATTENTE du oui de Nancy, 22/12) : la phrase des appareils.
+        ("iPhone, iPad et Android", "iPhone et iPad (bientôt sur Android)"),
+        ("iPhone, iPad and Android", "iPhone and iPad (coming soon on Android)"),
     ]
     CARTE = {('fr', 'Android'): "Android · bientôt sur", ('en', 'Android'): "Android · coming soon on"}
 
@@ -122,6 +128,12 @@ if EN_LIGNE == 'android':
             t = TEXTES[f]
             if re.search(r'(vous pouvez aussi vous abonner dans l(\'|&#x27;|’)application|you can also subscribe in the app)', t, re.I):
                 erreurs.append(f"{f} : une phrase promet encore l'abonnement dans l'app iPhone")
+# Partie 10 : la phrase des appareils ne doit plus nommer la boutique absente comme si l'app y était.
+for f in fichiers:
+    if f in TEXTES:
+        t = TEXTES[f]
+        if 'iPhone, iPad et Android' in t or 'iPhone, iPad and Android' in t:
+            erreurs.append(f'{f} : la phrase des appareils nomme encore les trois')
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))

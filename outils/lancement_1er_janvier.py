@@ -647,3 +647,116 @@ if erreurs or len(nouveaux) != 2:
 for f, s in nouveaux.items():
     open(f, 'w', encoding='utf-8').write(s)
 print("OK (partie 9) : page d'abonnement, FR et EN (abonnée App Store, ancienne abonnée) — EN ATTENTE du oui de Nancy")
+
+# ---------------------------------------------------------------- partie 10 (22/12/2026) — EN ATTENTE du oui de Nancy (22/12)
+# Textes NOUVEAUX, EN ATTENTE du oui de Nancy (22/12) :
+#   B. appareils et réservation en ligne : une phrase visible sur chaque page de MÉTIER (logiciel-* et leurs
+#      équivalents en/) et de COMPARAISON (cliniq-pro-ou-*, alternatives à Jane, classements), qui nomme
+#      iPhone, iPad et Android, et la réservation en ligne (page reservation-en-ligne.html / en/online-booking.html ;
+#      la page des patients est rdv/ : seulement les lieux où la professionnelle ou le professionnel a des heures
+#      fixes, clinique, CHSLD, résidence ; le domicile reste au téléphone). Si la page dit déjà l'un des deux, la
+#      phrase ne le répète pas. Les appareils s'écrivent TOUJOURS « iPhone, iPad et Android » / « iPhone, iPad and
+#      Android » : variante_une_boutique.py vise exactement ces mots (une seule boutique en ligne).
+#   C. (étape suivante)
+# Tout en mémoire (comme la partie 8) : si un seul compte n'est pas exact, rien n'est écrit.
+erreurs = []
+TEXTES = {}
+APP_FR = 'iPhone, iPad et Android'
+APP_EN = 'iPhone, iPad and Android'
+RV_FR = '<a href="reservation-en-ligne.html">réservation en ligne</a> pour les lieux où vous avez des heures fixes (clinique, CHSLD, résidence)'
+RV_EN = '<a href="online-booking.html">online booking</a> for the places where you have set hours (clinic, long-term care home, residence)'
+B_FR = {'tout': f"L'application s'installe sur {APP_FR} et comprend la {RV_FR}.",
+        'appareils': f"L'application s'installe sur {APP_FR}.",
+        'reservation': f"L'application comprend la {RV_FR}."}
+B_EN = {'tout': f'The app installs on {APP_EN} and includes {RV_EN}.',
+        'appareils': f'The app installs on {APP_EN}.',
+        'reservation': f'The app includes {RV_EN}.'}
+for f in FR + EN:
+    t = open(f, encoding='utf-8').read()
+    if APP_FR in t or APP_EN in t: erreurs.append(f'{f} : « {APP_FR} » déjà présent (partie 10 déjà faite ?)')
+_BREF = re.compile(r'<p class="intro"><strong>(?:En bref|Short answer|In short)[^<]*</strong>.*?</p>', re.S)
+def _bref(f, phrase):
+    """Ajoute la phrase à la fin du paragraphe « En bref » (le premier résumé de la page), qui doit être unique."""
+    s = _lire(f); m = _BREF.findall(s)
+    if len(m) != 1: erreurs.append(f'{f} : paragraphe « En bref » trouvé {len(m)} fois au lieu de 1'); return
+    TEXTES[f] = s.replace(m[0], m[0][:-len('</p>')] + ' ' + phrase + '</p>')
+# B1. Pages de métier : la phrase entière, sauf là où la page dit déjà l'un des deux.
+#     - gestion de clinique : le « En bref » nomme déjà la réservation en ligne → appareils seulement ;
+#     - soins infirmiers (FR) : la FAQ dit déjà « Android et sur iPhone ou iPad » → réservation seulement ;
+#     - clinique santé : la FAQ dit « Android et iPhone (téléphone et tablette) » → réservation seulement dans le
+#       « En bref », et la FAQ nomme l'iPad (copie visible + JSON-LD, B3).
+METIER = (('logiciel-clinique-sante.html', 'clinic-software.html', 'reservation', 'reservation'),
+          ('logiciel-denturologie.html', 'denturism.html', 'tout', 'tout'),
+          ('logiciel-dietetiste-nutritionniste.html', 'dietitian-software.html', 'tout', 'tout'),
+          ('logiciel-documentation-clinique.html', 'clinical-documentation-software.html', 'tout', 'tout'),
+          ('logiciel-esthetique-medicale-a-domicile.html', 'medical-aesthetics.html', 'tout', 'tout'),
+          ('logiciel-gestion-clinique-canada.html', 'clinic-management-software-canada.html', 'appareils', 'appareils'),
+          ('logiciel-inhalotherapie-a-domicile.html', 'respiratory-therapy.html', 'tout', 'tout'),
+          ('logiciel-kinesiologie.html', 'kinesiology.html', 'tout', 'tout'),
+          ('logiciel-massotherapie-a-domicile.html', 'massage-therapy.html', 'tout', 'tout'),
+          ('logiciel-orthophonie-a-domicile.html', 'speech-therapy.html', 'tout', 'tout'),
+          ('logiciel-osteopathie.html', 'osteopathy.html', 'tout', 'tout'),
+          ('logiciel-physiotherapie-ergotherapie-a-domicile.html', 'physiotherapy-occupational-therapy.html', 'tout', 'tout'),
+          ('logiciel-prelevements-a-domicile.html', 'mobile-blood-draw.html', 'tout', 'tout'),
+          ('logiciel-psychoeducation-education-specialisee.html', 'psychoeducation-special-education.html', 'tout', 'tout'),
+          ('logiciel-sante-mentale-a-domicile.html', 'mental-health.html', 'tout', 'tout'),
+          ('logiciel-services-a-domicile.html', 'home-care-services-software.html', 'tout', 'tout'),
+          ('logiciel-soins-de-plaies-et-stomies.html', 'wound-and-ostomy-care.html', 'tout', 'tout'),
+          ('logiciel-soins-dentaires-a-domicile.html', 'dental-care.html', 'tout', 'tout'),
+          ('logiciel-soins-infirmiers-a-domicile.html', 'home-care-nursing.html', 'reservation', 'tout'),
+          ('logiciel-soins-podologiques.html', 'foot-care.html', 'tout', 'tout'),
+          ('logiciel-travail-social.html', 'social-work.html', 'tout', 'tout'))
+if len(glob.glob('logiciel-*.html')) != len(METIER): erreurs.append(f'{len(glob.glob("logiciel-*.html"))} pages logiciel-* au lieu de {len(METIER)} : une page de métier ajoutée ou retirée')
+for fr, en, kfr, ken in METIER:
+    _bref(fr, B_FR[kfr]); _bref('en/' + en, B_EN[ken])
+# B2. Pages de comparaison.
+#     - Jane, Owl Practice, Yocale : le paragraphe des fonctions de CliniQ Pro finit par « sur Android et iPhone. » ;
+#       aucune mention de la réservation en ligne de CliniQ Pro → appareils + réservation, au même style télégraphique ;
+#     - GOrendezvous : la réservation est déjà dans le tableau → appareils seulement ;
+#     - Colib, CompanyOn : le tableau dit « Oui, Android et iPhone » et la réservation y est déjà → l'iPad s'ajoute
+#       (et, pour Colib, dans la réponse « logiciel Web », copie visible + JSON-LD) ;
+#     - alternatives à Jane : rien sur les appareils ni la réservation de CliniQ Pro → la phrase entière, dans le
+#       paragraphe « CliniQ Pro réunit tout dans une seule application » ;
+#     - classements (meilleurs logiciels FR/EN, best clinic software EN) : la réservation est déjà dans la liste
+#       « Agenda » de CliniQ Pro → appareils seulement, au premier paragraphe de la section « 1. CliniQ Pro ».
+for nom in ('jane', 'owl-practice', 'yocale'):
+    _r(f'cliniq-pro-ou-{nom}.html', 'En français et en anglais, sur Android et iPhone.</p>',
+       f'En français et en anglais, sur {APP_FR}. ' + RV_FR.replace('">réservation', '">Réservation', 1) + '.</p>', 1)
+    _r(f'en/cliniq-pro-vs-{nom}.html', 'In English and French, on Android and iPhone.</p>',
+       f'In English and French, on {APP_EN}. ' + RV_EN.replace('">online booking', '">Online booking', 1) + '.</p>', 1)
+_r('cliniq-pro-ou-gorendezvous.html', 'En français et en anglais, sur Android et iPhone.</p>', f'En français et en anglais, sur {APP_FR}.</p>', 1)
+_r('en/cliniq-pro-vs-gorendezvous.html', 'In English and French, on Android and iPhone.</p>', f'In English and French, on {APP_EN}.</p>', 1)
+for nom in ('colib', 'companyon'):
+    _r(f'cliniq-pro-ou-{nom}.html', '<td>Oui, Android et iPhone</td>', f'<td>Oui, sur {APP_FR}</td>', 1)
+    _r(f'en/cliniq-pro-vs-{nom}.html', '<td>Yes, Android and iPhone</td>', f'<td>Yes, on {APP_EN}</td>', 1)
+_faq('cliniq-pro-ou-colib.html', 'une application installée sur Android et iPhone, conçue', f'une application installée sur {APP_FR}, conçue')
+_faq('en/cliniq-pro-vs-colib.html', 'an app installed on Android and iPhone, designed', f'an app installed on {APP_EN}, designed')
+_r('alternatives-jane-app-canada.html', 'le sommaire annuel pour le comptable sont au même endroit.</p>',
+   'le sommaire annuel pour le comptable sont au même endroit. ' + B_FR['tout'] + '</p>', 1)
+_r('en/jane-app-alternatives-canada.html', 'the yearly summary for your accountant are in the same place.</p>',
+   'the yearly summary for your accountant are in the same place. ' + B_EN['tout'] + '</p>', 1)
+_r('meilleurs-logiciels-sante-a-son-compte-canada.html', 'propose une heure au bon endroit.</p>\n<p><strong>Tout ce qui est inclus',
+   'propose une heure au bon endroit. ' + B_FR['appareils'] + '</p>\n<p><strong>Tout ce qui est inclus', 1)
+for f in ('en/best-software-self-employed-health-professionals-canada.html', 'en/best-clinic-software-canada.html'):
+    _r(f, 'suggests a time in the right place.</p>\n<p><strong>Everything included', 'suggests a time in the right place. ' + B_EN['appareils'] + '</p>\n<p><strong>Everything included', 1)
+# B3. Clinique santé : la FAQ « logiciel ou application ? » nomme l'iPad (copie visible + JSON-LD).
+_faq('logiciel-clinique-sante.html', 'une application mobile pour Android et iPhone (téléphone et tablette) qui fait',
+     f'une application mobile pour téléphone et tablette, sur {APP_FR}, qui fait')
+_faq('en/clinic-software.html', 'a mobile app for Android and iPhone (phone and tablet) that does',
+     f'a mobile app for phone and tablet, on {APP_EN}, that does')
+
+# (fin de la partie 10 : comptes de la phrase B, vérification du JSON-LD, puis écriture)
+napp = sum(s.count(APP_FR) for f, s in TEXTES.items() if not f.startswith('en'))
+napp_en = sum(s.count(APP_EN) for f, s in TEXTES.items() if f.startswith('en'))
+if (napp, napp_en) != (31, 33): erreurs.append(f"« {APP_FR} » {napp} fois et « {APP_EN} » {napp_en} fois (31 et 33 attendues : 19 + 12 FR, 20 + 13 EN, copies JSON-LD comprises)")
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 10 ({e})')
+        if 'reservation-en-ligne.html">' in b or 'online-booking.html">' in b: erreurs.append(f'{f} : le lien de la phrase B est entré dans le JSON-LD')
+if erreurs:
+    print("ARRÊT (partie 10) — rien n'a été écrit par la partie 10 ; à vérifier :"); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 10) : {len(TEXTES)} pages (appareils et réservation en ligne) — EN ATTENTE du oui de Nancy')
