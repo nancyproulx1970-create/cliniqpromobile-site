@@ -66,6 +66,9 @@ if EN_LIGNE == 'android':
         # 22/12 (répétition de la partie 10) : la FAQ des soins infirmiers (visible + JSON-LD) disait encore l'app
         # offerte sur iPhone ou iPad au présent.
         ("CliniQ Pro est offerte sur Android et sur iPhone ou iPad,", "CliniQ Pro est offerte sur Android (bientôt sur iPhone et iPad),"),
+        # Examen du 22/12 : FAQ de l'accueil « Est-ce que ça marche sur iPhone ? » (partie 10, C11 ; visible + JSON-LD).
+        ("CliniQ Pro est offerte sur Android, iPhone et iPad,", "CliniQ Pro est offerte sur Android (bientôt sur iPhone et iPad),"),
+        ("CliniQ Pro is available on Android, iPhone and iPad,", "CliniQ Pro is available on Android (coming soon on iPhone and iPad),"),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -86,6 +89,9 @@ else:
         ("iPhone, iPad and Android", "iPhone and iPad (coming soon on Android)"),
         # Audit du 22/12 (I1) : la FAQ des soins infirmiers FR (visible + JSON-LD) disait l'app offerte sur Android.
         ("CliniQ Pro est offerte sur Android et sur iPhone ou iPad,", "CliniQ Pro est offerte sur iPhone et iPad (bientôt sur Android),"),
+        # Examen du 22/12 : FAQ de l'accueil « Est-ce que ça marche sur iPhone ? » (partie 10, C11 ; visible + JSON-LD).
+        ("CliniQ Pro est offerte sur Android, iPhone et iPad,", "CliniQ Pro est offerte sur iPhone et iPad (bientôt sur Android),"),
+        ("CliniQ Pro is available on Android, iPhone and iPad,", "CliniQ Pro is available on iPhone and iPad (coming soon on Android),"),
     ]
     CARTE = {('fr', 'Android'): "Android · bientôt sur", ('en', 'Android'): "Android · coming soon on"}
 
@@ -149,11 +155,16 @@ for f in fichiers:
             erreurs.append(f'{f} : la phrase des appareils nomme encore les trois')
         if EN_LIGNE == 'android' and re.search(r'ce compte à rebours ne s|ce message commence par «\u00a0Création désactivée|this countdown isn|the message reads “Creating', t):
             erreurs.append(f"{f} : une précision « sur iPhone et iPad » reste dans la FAQ « fin de l'essai »")
-        # 22/12 : plus aucune phrase qui dit l'app offerte ou disponible sur iPhone ou iPad, au présent.
-        if EN_LIGNE == 'android' and re.search(r'(offerte?s?|disponibles?) sur [^.<"]{0,40}iPhone ou iPad|(available|offered) on [^.<"]{0,40}iPhone or iPad', t):
+        # 22/12 : plus aucune phrase qui dit l'app offerte ou disponible sur iPhone ou iPad, au présent (examen du 22/12 :
+        # aussi « iPhone et iPad » ; « ( » arrête la recherche, pour ne pas viser « … (bientôt sur iPhone et iPad) »).
+        if EN_LIGNE == 'android' and (re.search(r'(offerte?s?|disponibles?) sur [^.<"]{0,40}iPhone ou iPad|(available|offered) on [^.<"]{0,40}iPhone or iPad', t)
+                                     or re.search(r'(offerte?s?|disponibles?) sur [^.<"(]{0,40}iPhone et iPad|(available|offered) on [^.<"(]{0,40}iPhone and iPad', t)):
             erreurs.append(f'{f} : une phrase dit encore l\'app offerte sur iPhone ou iPad')
         if EN_LIGNE == 'ios' and re.search(r'(offerte?s?|disponibles?) sur Android|(available|offered) on Android', t):
             erreurs.append(f"{f} : une phrase dit encore l'app offerte sur Android")
+        # Examen du 22/12 : la FAQ de l'accueil (partie 10, C11) ne doit jamais rester telle quelle en une boutique.
+        if 'offerte sur Android, iPhone et iPad' in t or 'available on Android, iPhone and iPad' in t:
+            erreurs.append(f"{f} : la FAQ « ça marche sur iPhone ? » nomme encore les deux boutiques")
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))

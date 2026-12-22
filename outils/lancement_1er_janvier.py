@@ -774,6 +774,13 @@ _faq('en/faq.html', '“Your trial has ended. Your records can still be viewed a
 # C10. Soins de pieds : la lecture seule dure 90 jours (conditions, art. 14.1), copie visible + JSON-LD.
 _faq('logiciel-soins-podologiques.html', 'vos dossiers restent consultables et exportables.', 'vos dossiers restent consultables et exportables pendant 90 jours.')
 _faq('en/foot-care.html', 'your records stay viewable and exportable.', 'your records stay viewable and exportable for 90 days.')
+# C11 (examen du 22/12) : FAQ de l'accueil « Est-ce que ça marche sur iPhone ? » / « Does it work on iPhone? » :
+#     elle parlait encore au futur après la bascule. Copie visible + JSON-LD, FR et EN (aucune entité HTML dans ces
+#     phrases). variante_une_boutique.py vise exactement ces deux phrases (une seule boutique en ligne).
+_faq('index.html', 'Oui. CliniQ Pro sera offerte en même temps sur Android et iPhone, sur téléphone comme sur tablette.',
+     'Oui. CliniQ Pro est offerte sur Android, iPhone et iPad, sur téléphone comme sur tablette.')
+_faq('en/index.html', 'Yes. CliniQ Pro will be available at the same time on Android and iPhone, on phones and tablets.',
+     'Yes. CliniQ Pro is available on Android, iPhone and iPad, on phones and tablets.')
 
 # A. Case postale et conditions d'utilisation du 1er janvier 2027 (FR et EN). Textes EN ATTENTE du oui de Nancy (22/12),
 #    repris MOT POUR MOT du bloc de docs/lancement/PARTIE10_ADRESSE_ET_CONDITIONS.md (dépôt de l'app, de0a82eb, avec les 8 corrections de l'audit ;
@@ -884,4 +891,4 @@ if erreurs:
     print(REMETTRE); sys.exit(1)
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
-print(f'OK (partie 10) : {len(TEXTES)} pages (case postale et conditions, appareils et réservation en ligne, fin de l\'essai sur iPhone, 90 jours) — EN ATTENTE du oui de Nancy')
+print(f'OK (partie 10) : {len(TEXTES)} pages (case postale et conditions, appareils et réservation en ligne, fin de l\'essai sur iPhone, 90 jours, accueil au présent) — EN ATTENTE du oui de Nancy')
