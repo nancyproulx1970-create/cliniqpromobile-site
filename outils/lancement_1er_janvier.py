@@ -412,6 +412,153 @@ _r('en/getting-started.html', 'Check "At the patient\'s home"', 'Check "At home"
 _r('en/getting-started.html', 'on the "Registration" tab,', 'on the "Sign up" tab,', 1)
 _r('en/getting-started.html', 'go back to the app and tap "Login".', 'go back to the app and tap "Log in".', 1)
 
+# B. Noms de boutons : site FR et EN contre l'app 458 (audit du 22/12, lignes « sûr » ; « Centre financier »
+#    / “Financial Centre” → « Finances », le nom de la page dans l'app). Chaque libellé est cité du code de la
+#    458 (fichier entre parenthèses). Comptes : copie visible + copie JSON-LD de la FAQ.
+G, D = '«' + NB, NB + '»'                       # guillemets français de la FAQ (espaces insécables)
+def q(t): return G + t + D
+# B1. Services : l'interrupteur s'appelle « Je donne encore ce service » (afficher_mes_services.dart).
+_faq('faq.html', 'désactivez ' + q('Offert au nouveau rendez-vous'), 'désactivez ' + q('Je donne encore ce service'))
+_faq('en/faq.html', 'turn off “Offered when booking”', 'turn off “I still offer this service”')
+# B2. Rappel masqué : « Ne plus me le rappeler pour ce rendez-vous » (choses_a_completer.dart), 2 réponses.
+_faq('faq.html', q('Ne plus me le rappeler pour cette visite'), q('Ne plus me le rappeler pour ce rendez-vous'), 2, 2)
+_faq('en/faq.html', "“Don't remind me again for this visit”", "“Don't remind me again for this appointment”", 2, 2)
+# B3. Consentement au 1er appel : « Qui est au téléphone ? », « Le patient » / « Un représentant »
+#     (consentements_nouveau_patient.dart).
+_faq('faq.html', q('Qui répond' + NB + '?'), q('Qui est au téléphone' + NB + '?'))
+_faq('faq.html', 'Touchez ' + q('Un proche'), 'Touchez ' + q('Un représentant'))
+_faq('en/faq.html', '“Who is answering?”', '“Who is on the phone?”')
+_faq('en/faq.html', 'Tap “A family member”', 'Tap “A representative”')
+# B4. Kilomètres : la carte du haut montre « Ce mois-ci » et « Cette année (2027) » (revue_kilometrage.dart).
+_faq('faq.html', "La carte du haut montre l'année" + NB + ': vos ' + q("Kilomètres d'affaires depuis le 1er janvier") + '.',
+     'La carte du haut montre ' + q('Ce mois-ci') + ' et ' + q('Cette année (2027)') + '.')
+_faq('en/faq.html', 'The top card shows the year: your “Business kilometres since January 1”.',
+     'The top card shows “This month” and “This year (2027)”.')
+# B5. Journée de déplacements : « Ce trajet compte-t-il pour votre travail ? », « Oui, il compte »,
+#     « Non, l'enlever » (ouvrir_correction_journee_km.dart).
+_faq('faq.html', 'Si un déplacement est ' + q('À préciser') + ', répondez ' + q('Oui, effectué') + ' ou ' + q('Non, aucun déplacement') + '.',
+     "Si l'app demande " + q('Ce trajet compte-t-il pour votre travail' + NB + '?') + ', répondez ' + q('Oui, il compte') + ' ou ' + q("Non, l'enlever") + '.')
+_faq('en/faq.html', 'If a trip is “To clarify”, answer “Yes, made” or “No, no trip”.',
+     'If the app asks “Was this trip for your work?”, answer “Yes, it counts” or “No, remove it”.')
+# B6. Rapport de taxes : fréquence « Chaque mois / Chaque trimestre / Une fois par année », « Période de
+#     déclaration », « Ventes et autres revenus, avant taxes (ligne 101) » (rapport_taxes_vue.dart) ; les
+#     « Revenus encaissés (taxes incluses) » ne sont pas dans ce rapport (ils sont dans « Pour mon comptable »).
+_faq('faq.html', 'Choisissez le trimestre (ou ' + q('Année complète') + ") et l'année. Vous voyez les " + q('Revenus encaissés (taxes incluses)') + ', les ' + q('Ventes avant taxes') + ' et',
+     'La première fois, indiquez à quelle fréquence vous faites vos déclarations (' + q('Chaque mois') + ', ' + q('Chaque trimestre') + ' ou ' + q('Une fois par année') + "). Choisissez ensuite l'année et, s'il y a lieu, la " + q('Période de déclaration') + '. Vous voyez les ' + q('Ventes et autres revenus, avant taxes (ligne 101)') + ' et')
+_faq('en/faq.html', 'Choose the quarter (or “Full year”) and the year. You see the “Income collected (taxes included)”, the “Sales before taxes” and',
+     'The first time, tell the app how often you file (“Every month”, “Every quarter” or “Once a year”). Then choose the year and, if needed, the “Reporting period”. You see the “Sales and other revenue, before taxes (line 101)” and')
+# B7. Déconnexion : fenêtre « Se déconnecter ? », bouton « Se déconnecter » (accueil_widget.dart).
+_faq('faq.html', 'Confirmez avec ' + q('Déconnexion') + ' dans la fenêtre ' + q('Confirmer la déconnexion') + '.',
+     'Confirmez avec ' + q('Se déconnecter') + ' dans la fenêtre ' + q('Se déconnecter' + NB + '?') + '.')
+_faq('en/faq.html', 'Confirm with “Log out” in the “Confirm logout” window.', 'Confirm with “Sign out” in the “Sign out?” window.')
+# B8. Créer un rendez-vous : plus de case « Ajouter au calendrier » (agenda_premium_widget.dart, lot 418) ; une
+#     place libre ouvre « Que voulez-vous ajouter? » → « Rendez-vous patient » (bottom_sheet_choix_type_creneau).
+_faq('faq.html', 'touchez un créneau libre (' + q('Ajouter au calendrier') + '), puis ' + q('Rendez-vous patient') + '.',
+     'touchez un créneau libre, puis, dans ' + q('Que voulez-vous ajouter?') + ', touchez ' + q('Rendez-vous patient') + '.')
+_faq('en/faq.html', 'tap a free time slot (“Add to calendar”), then “Patient appointment”.',
+     'tap a free time slot, then, in “What would you like to add?”, tap “Patient appointment”.')
+# B9. « Insérer mon modèle » et « Changer mon modèle » n'existent plus dans la 458 : la question est
+#     retirée (visible ET JSON-LD) ; les sachets : avant de finaliser, « Ajouter la traçabilité ? » →
+#     « Ajouter » (editeur_note_clinique.dart).
+_faq('faq.html', q('Insérer mon modèle') + ' remplit la ligne ' + q('Traçabilité' + NB + ':') + " avec les codes inscrits à la visite. S'ils manquent, l'app vous demande avant de finaliser",
+     "Avant de finaliser, si les codes inscrits à la visite ne sont pas dans la note, l'app vous demande")
+_faq('en/faq.html', '“Insert my template” fills the “Traceability:” line with the codes recorded for the visit. If any are missing, before you finalize the app asks',
+     'Before you finalize, if the codes recorded for the visit are not in the note, the app asks')
+def _retirer_question(f, nom):
+    s = _lire(f)
+    # copie visible : le <details> entier, et son retour de ligne
+    vis = re.compile(r'<details class="q"><summary>' + re.escape(html_ent(nom)) + r'</summary>.*?</details>\n', re.S)
+    k = len(vis.findall(s))
+    if k != 1: erreurs.append(f'{f} : question « {nom[:50]} » visible {k} fois au lieu de 1'); return
+    s = vis.sub('', s)
+    # copie JSON-LD : on retire l'élément de mainEntity ; le reste du bloc est réécrit à l'identique
+    # (json.dumps rend le même texte, vérifié le 22/12).
+    trouve = 0
+    def _bloc(m):
+        nonlocal trouve
+        d = json.loads(m.group(2))
+        if not (isinstance(d, dict) and d.get('@type') == 'FAQPage'): return m.group(0)
+        if json.dumps(d, ensure_ascii=False) != m.group(2): erreurs.append(f'{f} : JSON-LD pas réécrit à l\'identique'); return m.group(0)
+        avant = len(d['mainEntity'])
+        d['mainEntity'] = [x for x in d['mainEntity'] if x.get('name') != nom]
+        trouve += avant - len(d['mainEntity'])
+        return m.group(1) + json.dumps(d, ensure_ascii=False) + m.group(3)
+    s = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', _bloc, s, flags=re.S)
+    if trouve != 1: erreurs.append(f'{f} : question « {nom[:50]} » JSON-LD {trouve} fois au lieu de 1'); return
+    TEXTES[f] = s
+def html_ent(t): return t.replace("'", '&#x27;')
+_retirer_question('faq.html', 'À quoi sert ' + q('Insérer mon modèle') + NB + '?')
+_retirer_question('en/faq.html', 'What is “Insert my template” for?')
+# B10. « Pour information : ce que l'app n'a pas pu vérifier » n'existe plus ; c'est l'onglet « Limites »
+#      de la liste « Choses à compléter » (choses_a_completer.dart). La 2e question est renommée.
+_faq('faq.html', 'La petite ligne grise ' + q('Pour information' + NB + ": ce que l'app n'a pas pu vérifier") + " n'est pas une tâche" + NB + ': elle explique',
+     "L'onglet " + q('Limites') + " de la liste n'est pas une tâche" + NB + ': il explique')
+_faq('faq.html', 'Que veut dire ' + q('Pour information' + NB + ": ce que l'app n'a pas pu vérifier") + NB + '?',
+     "Que veut dire l'onglet " + q('Limites') + NB + '?')
+_faq('faq.html', 'Cette petite ligne grise de la carte ' + q('Choses à compléter') + ", sur l'accueil, n'est pas une tâche. Elle signale ce que la vérification automatique n'a pas pu établir. Touchez-la pour lire le détail, sous " + q('Limites') + '.',
+     'Cet onglet de la liste ' + q('Choses à compléter') + " n'est pas une tâche. Il signale ce que la vérification automatique n'a pas pu établir.")
+_faq('en/faq.html', "The small grey line “For your information: what the app couldn't check” is not a task: it explains",
+     'The “Limits” tab of the list is not a task: it explains')
+_faq('en/faq.html', "What does “For your information: what the app couldn't check” mean?", 'What does the “Limits” tab mean?')
+_faq('en/faq.html', 'This small grey line on the “To do” card, on the home screen, is not a task. It points out what the automatic check could not establish. Tap it to read the details, under “Limits”.',
+     'This tab of the “To do” list is not a task. It points out what the automatic check could not establish.')
+# B11. Photos : « Prenez-vous des photos de vos patients pendant vos rendez-vous ? » (question_photos_profil.dart).
+_faq('faq.html', q('Prenez-vous des photos pendant vos rendez-vous' + NB + '?'), q('Prenez-vous des photos de vos patients pendant vos rendez-vous' + NB + '?'))
+_r('en/faq.html', 'Do you take photos during your appointments?', 'Do you take photos of your patients during your appointments?', 2)
+# B12. Titre de section : la page s'appelle « Finances » dans l'app (l'ancre #centre-financier ne change pas).
+_r('faq.html', '<a href="#centre-financier">Centre financier</a>', '<a href="#centre-financier">Finances</a>', 1)
+_r('faq.html', '<h2 id="centre-financier">Centre financier</h2>', '<h2 id="centre-financier">Finances</h2>', 1)
+_r('en/faq.html', '<a href="#financial-centre">Financial Centre</a>', '<a href="#financial-centre">Finances</a>', 1)
+_r('en/faq.html', '<h2 id="financial-centre">Financial Centre</h2>', '<h2 id="financial-centre">Finances</h2>', 1)
+# B13. EN : menu « Finances » (pas « Finance ») et « Help and feedback » (pas « Help & feedback »).
+_r('en/faq.html', '“Finance”', '“Finances”', 48)
+_r('en/app-tour.html', '“Finance”', '“Finances”', 2)
+_r('en/faq.html', '“Help &amp; feedback”', '“Help and feedback”', 2)
+_r('en/faq.html', '“Help & feedback”', '“Help and feedback”', 2)
+_r('en/index.html', '“Help & feedback”', '“Help and feedback”', 1)
+# B14. EN : bilan = “Assessment”, “See the assessment”, “Edit the assessment” (boutons_dossier.dart), 3 réponses.
+_r('en/faq.html', 'tap “Summary”, then', 'tap “Assessment”, then', 6)
+_r('en/faq.html', '“See the summary”', '“See the assessment”', 4)
+_r('en/faq.html', '“Edit the summary”', '“Edit the assessment”', 4)
+# B15. EN : trouver un créneau = “Visit duration”, “View suggestions” (corrections_traductions.dart).
+_faq('en/faq.html', '“Duration of the visit”', '“Visit duration”')
+_faq('en/faq.html', '“See the suggestions”', '“View suggestions”')
+# B16. EN : le bouton s'appelle “Find a time slot” (internationalization.dart) ; 9 pages.
+for f, n in (('en/index.html', 1), ('en/clinic-management-software-canada.html', 1), ('en/denturism.html', 3),
+             ('en/dietitian-software.html', 1), ('en/kinesiology.html', 1), ('en/mobile-blood-draw.html', 1),
+             ('en/osteopathy.html', 1), ('en/psychoeducation-special-education.html', 1), ('en/social-work.html', 1)):
+    s = _lire(f); k = len(re.findall(r'Find a time(?! slot)', s))
+    if k != n: erreurs.append(f'{f} : « Find a time » {k} fois au lieu de {n}'); continue
+    TEXTES[f] = re.sub(r'Find a time(?! slot)', 'Find a time slot', s)
+# B17. EN : « PTI pour une collègue » = “Care plan (PTI) for a colleague” (traductions_en.dart).
+_r('en/home-care-nursing.html', '“Care plan for a colleague”', '“Care plan (PTI) for a colleague”', 1)
+# B18. Où je vois mes patients : « Où je vois mes patients », « À domicile », « Ajouter un lieu »
+#      (reglage_lieu_pratique.dart) ; chaque patient est « Vu à domicile » ou au nom du lieu (choix_lieu_patient.dart).
+_r('logiciel-clinique-sante.html',
+   'Dans votre profil, choisissez «&nbsp;Mes patients viennent à moi&nbsp;», «&nbsp;Chez mes patients&nbsp;» ou «&nbsp;Les deux&nbsp;». Avec «&nbsp;Les deux&nbsp;», chaque patient a son choix «&nbsp;Vu à la clinique&nbsp;» ou «&nbsp;Vu à domicile&nbsp;», et',
+   'Dans votre profil, section «&nbsp;Où je vois mes patients&nbsp;», cochez «&nbsp;À domicile&nbsp;» si vous voyez des patients chez eux, et touchez «&nbsp;Ajouter un lieu&nbsp;» pour votre clinique. Chaque patient est alors noté «&nbsp;Vu à domicile&nbsp;» ou au nom de votre clinique, et', 1)
+_r('logiciel-clinique-sante.html',
+   'Oui. Choisissez «&nbsp;Les deux&nbsp;» dans votre profil&nbsp;: chaque patient est noté «&nbsp;Vu à la clinique&nbsp;» ou «&nbsp;Vu à domicile&nbsp;».',
+   'Oui. Dans votre profil, laissez «&nbsp;À domicile&nbsp;» coché et touchez «&nbsp;Ajouter un lieu&nbsp;» pour votre clinique&nbsp;: chaque patient est noté «&nbsp;Vu à domicile&nbsp;» ou au nom de votre clinique.', 1)
+_r('logiciel-clinique-sante.html',
+   'Oui. Choisissez « Les deux » dans votre profil : chaque patient est noté « Vu à la clinique » ou « Vu à domicile ».',
+   'Oui. Dans votre profil, laissez « À domicile » coché et touchez « Ajouter un lieu » pour votre clinique : chaque patient est noté « Vu à domicile » ou au nom de votre clinique.', 1)
+_r('logiciel-massotherapie-a-domicile.html',
+   'Oui. Dans votre profil, choisissez « Les deux » : chaque client est noté « Vu à la clinique » ou « Vu à domicile », et',
+   'Oui. Dans votre profil, laissez « À domicile » coché et touchez « Ajouter un lieu » pour votre local : chaque client est noté « Vu à domicile » ou au nom de votre local, et', 2)
+_r('en/clinic-software.html',
+   "In your profile, choose “My patients come to me”, “At my patients' homes” or “Both”. With “Both”, each patient is marked “Seen at the clinic” or “Seen at home”, and",
+   'In your profile, under “Where I see my patients”, check “At home” if you see patients at home, and tap “Add a location” for your clinic. Each patient is then marked “Seen at home” or with the name of your clinic, and', 1)
+_r('en/clinic-software.html',
+   'Yes. Choose “Both” in your profile: each patient is marked “Seen at the clinic” or “Seen at home”.',
+   'Yes. In your profile, keep “At home” checked and tap “Add a location” for your clinic: each patient is marked “Seen at home” or with the name of your clinic.', 2)
+_r('en/massage-therapy.html',
+   'Yes. In your profile, choose \\"Both\\": each client is marked \\"Seen at the clinic\\" or \\"Seen at home\\", and',
+   'Yes. In your profile, keep \\"At home\\" checked and tap \\"Add a location\\" for your clinic: each client is marked \\"Seen at home\\" or with the name of your clinic, and', 1)
+_r('en/massage-therapy.html',
+   'Yes. In your profile, choose &quot;Both&quot;: each client is marked &quot;Seen at the clinic&quot; or &quot;Seen at home&quot;, and',
+   'Yes. In your profile, keep &quot;At home&quot; checked and tap &quot;Add a location&quot; for your clinic: each client is marked &quot;Seen at home&quot; or with the name of your clinic, and', 1)
+
 # (fin de la partie 8 : vérification du JSON-LD et écriture)
 for f, s in TEXTES.items():
     for b in _LD.findall(s):
