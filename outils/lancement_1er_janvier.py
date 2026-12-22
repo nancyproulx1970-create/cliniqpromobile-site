@@ -249,3 +249,45 @@ for f, ancre, texte in (('tarifs.html', '<p class="note">Les taxes s\'ajoutent s
 if erreurs:
     print('ARRÊT (partie 4) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
 print(f'OK (partie 4) : {nfr} FR, {nen} EN')
+
+# ---------------------------------------------------------------- partie 5 (22/12/2026)
+# Compteur anonyme des clics vers Google Play et l'App Store (même table visites_site, page « /clic/… »).
+# Aucun témoin, aucune adresse IP : la provenance voyage déjà dans l'adresse (« via »).
+erreurs = []
+TOUT = FR + EN
+def _exact(fichiers, avant, apres, mini):
+    n = 0
+    for f in fichiers:
+        s = open(f, encoding='utf-8').read()
+        k = s.count(avant)
+        if k == 0: continue
+        if k != 1: erreurs.append(f'{f} : {k} fois « {avant[:50]} »'); continue
+        open(f, 'w', encoding='utf-8').write(s.replace(avant, apres)); n += 1
+    if n < mini: erreurs.append(f'{n} pages au lieu de {mini} au moins : {avant[:60]}')
+    return n
+# a) La provenance (google, facebook…) suit la personne d'une page à l'autre, comme les campagnes.
+nvia = _exact(TOUT, "var p=q.get('utm_source')||q.get('src')||q.get('via');",
+              "var p=q.get('utm_source')||q.get('src')||q.get('via')||(h&&s!=='interne'?s:'');", 120)
+# b) La phrase de confidentialité dit la vérité sur les clics.
+_exact(FR, 'Il compte les visites de façon anonyme, sans adresse IP ni identifiant.',
+       'Il compte les visites et les clics vers les boutiques de façon anonyme, sans adresse IP ni identifiant.', 60)
+_exact(EN, 'It counts visits anonymously, with no IP address or identifier.',
+       'It counts visits and clicks to the app stores anonymously, with no IP address or identifier.', 60)
+# c) Le compteur, sur les pages qui ont un bouton de boutique seulement.
+CLIC = """<script>/* Compteur de clics vers les boutiques : anonyme, aucun témoin, aucun identifiant. */
+(function(){if(navigator.webdriver)return;document.addEventListener('click',function(e){try{var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.href),b=u.hostname==='play.google.com'?'google-play':u.hostname==='apps.apple.com'?'app-store':'';if(!b)return;
+var q=new URLSearchParams(location.search),r=document.referrer?new URL(document.referrer):null,h=r?r.hostname.replace(/^www\\./,''):'',ici=location.hostname.replace(/^www\\./,''),m=h.match(/(google|bing|youtube|facebook|instagram|linkedin|chatgpt)\\./),o=q.get('utm_source')||q.get('src')||q.get('via')||(!h?'direct':h===ici?'site':m?m[1]:h),d=h===ici&&r.pathname!==location.pathname?' > '+r.pathname:'';
+o=String(o).toLowerCase().slice(0,40);
+if(b==='google-play'){u.searchParams.set('referrer','utm_source='+encodeURIComponent(o)+'&utm_medium=site');a.href=u.toString();}
+fetch('https://anzgkxmxkcetzbtjttuh.supabase.co/rest/v1/visites_site',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_18AM9kOIPqqjI1CZz9gqow_Z89LAGnW','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({page:'/clic/'+b,source:(o+d).slice(0,100),langue:location.pathname.indexOf('/en/')===0?'en':'fr',appareil:(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(max-width: 820px)').matches)?'mobile':'ordinateur'})}).catch(function(){});}catch(x){}},true);})();</script>
+"""
+nclic = 0
+for f in TOUT:
+    s = open(f, encoding='utf-8').read()
+    if not re.search(r'href="https://(play\.google|apps\.apple)\.com/', s): continue
+    if s.count('</body>') != 1: erreurs.append(f'{f} : </body> trouvé {s.count("</body>")} fois'); continue
+    open(f, 'w', encoding='utf-8').write(s.replace('</body>', CLIC + '</body>')); nclic += 1
+if nclic != 4: erreurs.append(f'{nclic} pages avec un bouton de boutique au lieu de 4')
+if erreurs:
+    print('ARRÊT (partie 5) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+print(f'OK (partie 5) : {nclic} pages comptent les clics, provenance suivie sur {nvia} pages')
