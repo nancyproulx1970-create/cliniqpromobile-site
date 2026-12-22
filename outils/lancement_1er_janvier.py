@@ -692,7 +692,7 @@ def _bref(f, phrase):
     if len(m) != 1: erreurs.append(f'{f} : paragraphe « En bref » trouvé {len(m)} fois au lieu de 1'); return
     TEXTES[f] = s.replace(m[0], m[0][:-len('</p>')] + ' ' + phrase + '</p>')
 # B1. Pages de métier : la phrase entière, sauf là où la page dit déjà l'un des deux.
-#     - gestion de clinique : le « En bref » nomme déjà la réservation en ligne → appareils seulement ;
+#     - gestion de clinique : la section « L'agenda de votre clinique » nomme déjà la réservation en ligne → appareils seulement ;
 #     - soins infirmiers (FR) : la FAQ dit déjà « Android et sur iPhone ou iPad » → réservation seulement ;
 #     - clinique santé : la FAQ dit « Android et iPhone (téléphone et tablette) » → réservation seulement dans le
 #       « En bref », et la FAQ nomme l'iPad (copie visible + JSON-LD, B3).
@@ -770,7 +770,7 @@ _faq('en/faq.html', 'During the last 7 days, the home screen warns you:', 'On An
 _faq('en/faq.html', '(or “Your free trial ends tomorrow.”).',
      "(or “Your free trial ends tomorrow.”). On iPhone and iPad, this countdown isn't shown: the notice comes by email before your trial ends.")
 _faq('en/faq.html', '“Your trial has ended. Your records can still be viewed and exported.” If you try',
-     '“Your trial has ended. Your records can still be viewed and exported.” On iPhone and iPad, this message starts with “Creating is turned off for this account.” instead of “Your trial has ended.” If you try')
+     '“Your trial has ended. Your records can still be viewed and exported.” On iPhone and iPad, the message reads “Creating is turned off for this account. Your records remain viewable and exportable.” If you try')
 # C10. Soins de pieds : la lecture seule dure 90 jours (conditions, art. 14.1), copie visible + JSON-LD.
 _faq('logiciel-soins-podologiques.html', 'vos dossiers restent consultables et exportables.', 'vos dossiers restent consultables et exportables pendant 90 jours.')
 _faq('en/foot-care.html', 'your records stay viewable and exportable.', 'your records stay viewable and exportable for 90 days.')
@@ -864,11 +864,15 @@ for f, cp in (('conditions.html', 'C. P. 3, succ. Bureau-chef, Varennes (Québec
 for f in FR + EN:
     g = f.replace('\\', '/')                # sous Windows, glob rend « en\\terms.html »
     t = TEXTES[g] if g in TEXTES else open(f, encoding='utf-8').read()
-    if re.search(r'\d+, rue de la \w+, Varennes', t): erreurs.append(f'{f} : une adresse civique de Varennes reste')
+    if re.search(r'\d+, rue de la \w+, Varennes', t) or re.search(r'J3X ?(?!1P9)\d[A-Z]\d', t):
+        erreurs.append(f'{f} : une adresse civique ou un code postal de Varennes autre que la case postale reste')
+for f in ('llms.txt', 'sitemap.xml'):   # audit du 22/12 : pas seulement les pages
+    if os.path.exists(f) and re.search(r'rue de la \w+, Varennes|J3X ?(?!1P9)\d[A-Z]\d', open(f, encoding='utf-8').read()):
+        erreurs.append(f'{f} : une adresse civique ou un code postal de Varennes reste')
 
 # (fin de la partie 10 : comptes de la phrase B, vérification du JSON-LD, puis écriture)
-napp = sum(s.count(APP_FR) for f, s in TEXTES.items() if not f.startswith('en'))
-napp_en = sum(s.count(APP_EN) for f, s in TEXTES.items() if f.startswith('en'))
+napp = sum(s.count(APP_FR) for f, s in TEXTES.items() if not f.replace('\\', '/').startswith('en/'))
+napp_en = sum(s.count(APP_EN) for f, s in TEXTES.items() if f.replace('\\', '/').startswith('en/'))
 if (napp, napp_en) != (31, 33): erreurs.append(f"« {APP_FR} » {napp} fois et « {APP_EN} » {napp_en} fois (31 et 33 attendues : 19 + 12 FR, 20 + 13 EN, copies JSON-LD comprises)")
 for f, s in TEXTES.items():
     for b in _LD.findall(s):

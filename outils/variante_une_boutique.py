@@ -62,7 +62,7 @@ if EN_LIGNE == 'android':
         (" Sur iPhone et iPad, ce message commence par «\u00a0Création désactivée sur ce compte.\u00a0» au lieu de «\u00a0Votre essai est terminé.\u00a0»", ""),
         (" On iPhone and iPad, this countdown isn't shown: the notice comes by email before your trial ends.", ""),
         (" On iPhone and iPad, this countdown isn&#x27;t shown: the notice comes by email before your trial ends.", ""),
-        (" On iPhone and iPad, this message starts with “Creating is turned off for this account.” instead of “Your trial has ended.”", ""),
+        (" On iPhone and iPad, the message reads “Creating is turned off for this account. Your records remain viewable and exportable.”", ""),
         # 22/12 (répétition de la partie 10) : la FAQ des soins infirmiers (visible + JSON-LD) disait encore l'app
         # offerte sur iPhone ou iPad au présent.
         ("CliniQ Pro est offerte sur Android et sur iPhone ou iPad,", "CliniQ Pro est offerte sur Android (bientôt sur iPhone et iPad),"),
@@ -84,6 +84,8 @@ else:
         # Partie 10 de la bascule (EN ATTENTE du oui de Nancy, 22/12) : la phrase des appareils.
         ("iPhone, iPad et Android", "iPhone et iPad (bientôt sur Android)"),
         ("iPhone, iPad and Android", "iPhone and iPad (coming soon on Android)"),
+        # Audit du 22/12 (I1) : la FAQ des soins infirmiers FR (visible + JSON-LD) disait l'app offerte sur Android.
+        ("CliniQ Pro est offerte sur Android et sur iPhone ou iPad,", "CliniQ Pro est offerte sur iPhone et iPad (bientôt sur Android),"),
     ]
     CARTE = {('fr', 'Android'): "Android · bientôt sur", ('en', 'Android'): "Android · coming soon on"}
 
@@ -145,11 +147,13 @@ for f in fichiers:
         t = TEXTES[f]
         if 'iPhone, iPad et Android' in t or 'iPhone, iPad and Android' in t:
             erreurs.append(f'{f} : la phrase des appareils nomme encore les trois')
-        if EN_LIGNE == 'android' and re.search(r'ce compte à rebours ne s|ce message commence par «\u00a0Création désactivée|this countdown isn|this message starts with “Creating', t):
+        if EN_LIGNE == 'android' and re.search(r'ce compte à rebours ne s|ce message commence par «\u00a0Création désactivée|this countdown isn|the message reads “Creating', t):
             erreurs.append(f"{f} : une précision « sur iPhone et iPad » reste dans la FAQ « fin de l'essai »")
         # 22/12 : plus aucune phrase qui dit l'app offerte ou disponible sur iPhone ou iPad, au présent.
         if EN_LIGNE == 'android' and re.search(r'(offerte?s?|disponibles?) sur [^.<"]{0,40}iPhone ou iPad|(available|offered) on [^.<"]{0,40}iPhone or iPad', t):
             erreurs.append(f'{f} : une phrase dit encore l\'app offerte sur iPhone ou iPad')
+        if EN_LIGNE == 'ios' and re.search(r'(offerte?s?|disponibles?) sur Android|(available|offered) on Android', t):
+            erreurs.append(f"{f} : une phrase dit encore l'app offerte sur Android")
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))
