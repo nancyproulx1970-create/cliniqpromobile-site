@@ -4,6 +4,8 @@
 # App Store approuvé, et accord de Nancy sur les images.
 # Chaque remplacement doit trouver EXACTEMENT le nombre attendu, sinon arrêt.
 import glob, re, sys, os
+REMETTRE = ('Des fichiers ont pu être écrits. AVANT de relancer, remettre le site sans rien perdre : '
+            'git status (regarder), puis git stash -u (tout est mis de côté, récupérable par git stash pop).')
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
 GP = 'https://play.google.com/store/apps/details?id=ca.cliniqpromobile.app'
 AS = 'https://apps.apple.com/ca/app/id6832005545'
@@ -94,7 +96,7 @@ for f, L in (('index.html', 'fr'), ('en/index.html', 'en')):
     open(f, 'w', encoding='utf-8').write(s)
 
 if erreurs:
-    print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+    print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); print(REMETTRE); sys.exit(1)
 print('OK')
 
 # 5. Pages d'inscription d'avant le lancement → renvoient aux boutiques (accueil)
@@ -181,7 +183,7 @@ else:
     erreurs.append('sitemap.xml : </urlset> introuvable, les deux pages de telechargement ne sont pas ajoutees')
 
 if erreurs:
-    print('ARRÊT (partie 2) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+    print('ARRÊT (partie 2) — à vérifier :'); print('\n'.join(erreurs)); print(REMETTRE); sys.exit(1)
 print('OK (partie 2)')
 
 # ---------------------------------------------------------------------------
@@ -216,14 +218,16 @@ for fichier in ('faq.html', 'en/faq.html', 'telecharger.html', 'en/download.html
         try: json.loads(b)
         except Exception as e: erreurs.append(f'{fichier} : JSON-LD invalide après la partie 3 ({e})')
 if erreurs:
-    print('ARRÊT (partie 3) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+    print('ARRÊT (partie 3) — à vérifier :'); print('\n'.join(erreurs)); print(REMETTRE); sys.exit(1)
 print('OK (partie 3)')
 
 # ---------------------------------------------------------------- partie 4 (22/12/2026)
 # Bouton du haut « Essai gratuit » (au lieu de « Nous joindre »), et un bouton d'installation sur
 # les pages Tarifs et FAQ, qui n'en avaient aucun. Les pages légales gardent « Nous joindre ».
 erreurs = []
-LEGAL = {'conditions.html', 'confidentialite.html', 'fermeture-compte.html', 'en/terms.html', 'en/privacy.html', 'en/close-account.html'}
+# Audit du 22/12 : la page vue après la confirmation du compte (non indexée) garde « Nous joindre », en FR comme en EN.
+LEGAL = {'conditions.html', 'confidentialite.html', 'fermeture-compte.html', 'en/terms.html', 'en/privacy.html', 'en/close-account.html',
+         'compte-confirme.html', 'en/account-confirmed.html'}
 def _bouton(fichiers, avant, apres, mail):
     n = 0
     for f in fichiers:
@@ -237,7 +241,8 @@ def _bouton(fichiers, avant, apres, mail):
     return n
 nfr = _bouton(FR, '<a class="btn" href="mailto:soutien@cliniqpromobile.ca">Nous joindre</a>', '<a class="btn" href="index.html#telecharger">Essai gratuit</a>', 'soutien@cliniqpromobile.ca')
 nen = _bouton(EN, '<a class="btn" href="mailto:support@cliniqpromobile.ca">Contact us</a>', '<a class="btn" href="index.html#telecharger">Free trial</a>', 'support@cliniqpromobile.ca')
-if nfr < 55 or nen < 55: erreurs.append(f'boutons du haut : {nfr} FR, {nen} EN (55 au moins attendus)')
+# Audit du 22/12 : comptes EXACTS (une page oubliée ou ajoutée arrête le script).
+if (nfr, nen) != (59, 60): erreurs.append(f'boutons du haut : {nfr} FR, {nen} EN (59 FR et 60 EN attendus)')
 P = '<p style="margin:20px 0 24px"><a class="btn" style="font-size:18px;padding:15px 26px" href="index.html#telecharger">%s</a></p>\n'
 for f, ancre, texte in (('tarifs.html', '<p class="note">Les taxes s\'ajoutent selon votre province.', 'Essayer gratuitement 14 jours'),
                         ('en/pricing.html', '<p class="note">Sales tax is added based on your province', 'Try it free for 14 days'),
@@ -247,12 +252,16 @@ for f, ancre, texte in (('tarifs.html', '<p class="note">Les taxes s\'ajoutent s
     if s.count(ancre) != 1: erreurs.append(f'{f} : repère du bouton trouvé {s.count(ancre)} fois'); continue
     open(f, 'w', encoding='utf-8').write(s.replace(ancre, P % texte + ancre))
 if erreurs:
-    print('ARRÊT (partie 4) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+    print('ARRÊT (partie 4) — à vérifier :'); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
 print(f'OK (partie 4) : {nfr} FR, {nen} EN')
 
 # ---------------------------------------------------------------- partie 5 (22/12/2026)
 # Compteur anonyme des clics vers Google Play et l'App Store (même table visites_site, page « /clic/… »).
 # Aucun témoin, aucune adresse IP : la provenance voyage déjà dans l'adresse (« via »).
+# Audit du 22/12 : la provenance est filtrée (lettres, chiffres, . _ - ; 40 au plus ; sinon « autre » : pas de
+# courriel ni d'espace), rangée comme le compteur de visites (youtu.be → youtube…), et SEULE une valeur d'une liste
+# fermée (google, bing, youtube, facebook, instagram, linkedin, chatgpt, site, direct) est transmise à Google Play.
 erreurs = []
 TOUT = FR + EN
 def _exact(fichiers, avant, apres, mini):
@@ -263,22 +272,23 @@ def _exact(fichiers, avant, apres, mini):
         if k == 0: continue
         if k != 1: erreurs.append(f'{f} : {k} fois « {avant[:50]} »'); continue
         open(f, 'w', encoding='utf-8').write(s.replace(avant, apres)); n += 1
-    if n < mini: erreurs.append(f'{n} pages au lieu de {mini} au moins : {avant[:60]}')
+    if n != mini: erreurs.append(f'{n} pages au lieu de {mini} exactement : {avant[:60]}')
     return n
 # a) La provenance (google, facebook…) suit la personne d'une page à l'autre, comme les campagnes.
 nvia = _exact(TOUT, "var p=q.get('utm_source')||q.get('src')||q.get('via');",
-              "var p=q.get('utm_source')||q.get('src')||q.get('via')||(h&&s!=='interne'?s:'');", 120)
+              "var p=q.get('utm_source')||q.get('src')||q.get('via')||(h&&s!=='interne'?s:'');", 134)
 # b) La phrase de confidentialité dit la vérité sur les clics.
 _exact(FR, 'Il compte les visites de façon anonyme, sans adresse IP ni identifiant.',
-       'Il compte les visites et les clics vers les boutiques de façon anonyme, sans adresse IP ni identifiant.', 60)
+       'Il compte les visites et les clics vers les boutiques de façon anonyme, sans adresse IP ni identifiant.', 66)
 _exact(EN, 'It counts visits anonymously, with no IP address or identifier.',
-       'It counts visits and clicks to the app stores anonymously, with no IP address or identifier.', 60)
+       'It counts visits and clicks to the app stores anonymously, with no IP address or identifier.', 67)
 # c) Le compteur, sur les pages qui ont un bouton de boutique seulement.
 CLIC = """<script>/* Compteur de clics vers les boutiques : anonyme, aucun témoin, aucun identifiant. */
 (function(){if(navigator.webdriver)return;document.addEventListener('click',function(e){try{var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.href),b=u.hostname==='play.google.com'?'google-play':u.hostname==='apps.apple.com'?'app-store':'';if(!b)return;
-var q=new URLSearchParams(location.search),r=document.referrer?new URL(document.referrer):null,h=r?r.hostname.replace(/^www\\./,''):'',ici=location.hostname.replace(/^www\\./,''),m=h.match(/(google|bing|youtube|facebook|instagram|linkedin|chatgpt)\\./),o=q.get('utm_source')||q.get('src')||q.get('via')||(!h?'direct':h===ici?'site':m?m[1]:h),d=h===ici&&r.pathname!==location.pathname?' > '+r.pathname:'';
-o=String(o).toLowerCase().slice(0,40);
-if(b==='google-play'){u.searchParams.set('referrer','utm_source='+encodeURIComponent(o)+'&utm_medium=site');a.href=u.toString();}
+var q=new URLSearchParams(location.search),r=document.referrer?new URL(document.referrer):null,h=r?r.hostname.replace(/^www\\./,''):'',ici=location.hostname.replace(/^www\\./,''),cl=function(x){return /google\\./.test(x)?'google':/bing\\./.test(x)?'bing':/youtube\\.|youtu\\.be/.test(x)?'youtube':/facebook\\.|fb\\.|messenger\\./.test(x)?'facebook':/instagram\\./.test(x)?'instagram':/linkedin\\.|lnkd\\./.test(x)?'linkedin':/chatgpt\\.|openai\\./.test(x)?'chatgpt':x;},o=q.get('utm_source')||q.get('src')||q.get('via')||(!h?'direct':h===ici?'site':cl(h)),d=h===ici&&r.pathname!==location.pathname?' > '+r.pathname:'';
+o=String(o).toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{0,39}$/.test(o))o='autre';
+var g=/^(google|bing|youtube|facebook|instagram|linkedin|chatgpt|site|direct|interne)$/.test(o)?o:'autre';
+if(b==='google-play'){u.searchParams.set('referrer','utm_source='+g+'&utm_medium=site');a.href=u.toString();}
 fetch('https://anzgkxmxkcetzbtjttuh.supabase.co/rest/v1/visites_site',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_18AM9kOIPqqjI1CZz9gqow_Z89LAGnW','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({page:'/clic/'+b,source:(o+d).slice(0,100),langue:location.pathname.indexOf('/en/')===0?'en':'fr',appareil:(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(max-width: 820px)').matches)?'mobile':'ordinateur'})}).catch(function(){});}catch(x){}},true);})();</script>
 """
 nclic = 0
@@ -289,5 +299,6 @@ for f in TOUT:
     open(f, 'w', encoding='utf-8').write(s.replace('</body>', CLIC + '</body>')); nclic += 1
 if nclic != 4: erreurs.append(f'{nclic} pages avec un bouton de boutique au lieu de 4')
 if erreurs:
-    print('ARRÊT (partie 5) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+    print('ARRÊT (partie 5) — à vérifier :'); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
 print(f'OK (partie 5) : {nclic} pages comptent les clics, provenance suivie sur {nvia} pages')
