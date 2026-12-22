@@ -961,3 +961,43 @@ if erreurs:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 11) : {len(TEXTES)} pages (retrait de la promesse du parrainage, FR et EN ; conditions inchangées) — oui de Nancy du 22/12')
+
+# ---------------------------------------------------------------- partie 12 (22/12/2026) — demandée par l'intermédiaire (22/12)
+# Guide « Bien démarrer » (bien-demarrer.html / en/getting-started.html) : l'essentiel sur le réseau, en DEUX phrases,
+# juste avant « Ce qui reste dans votre ancien système ». Libellés de l'app 458 (3ca0a8be) : « Brouillon enregistré » /
+# “Draft saved” (note_dossier_widget.dart:562), « Enregistrer » / “Save” (q4dwc970), « Agenda » / “Schedule”
+# (traductions_en.dart:228). Pas de JSON-LD sur ce paragraphe (A). Tout en mémoire : rien n'est écrit si un compte est faux.
+erreurs = []
+TEXTES = {}
+RESEAU = (
+    ('bien-demarrer.html', '<h2>Ce qui reste dans votre ancien système</h2>',
+     "<p>Sans réseau, une note au dossier ne s'enregistre pas&nbsp;: attendez «&nbsp;Brouillon enregistré&nbsp;» avant de quitter la page, et si une note déjà commencée s'ouvre vide, n'écrivez rien et attendez le réseau. Si «&nbsp;Enregistrer&nbsp;» tourne plus de 30 secondes, fermez l'app, rouvrez-la et vérifiez l'agenda avant de recommencer.</p>\n"),
+    ('en/getting-started.html', '<h2>What stays in your previous system</h2>',
+     "<p>Without a network connection, a file note is not saved: wait for “Draft saved” before leaving the page, and if a note you already started opens empty, don't type anything and wait for the network. If “Save” keeps spinning for more than 30 seconds, close the app, reopen it and check the Schedule before trying again.</p>\n"),
+)
+for f, repere, para in RESEAU:
+    if _lire(f).count(para.strip()) != 0: erreurs.append(f'{f} : paragraphe du réseau déjà présent (partie 12 déjà faite ?)')
+    _r(f, repere, para + repere, 1)
+# B. Ce que le site promet sans réseau (relevé du 22/12 sur toute la copie basculée, FR et EN, JSON-LD compris) : aucune
+#    page ne dit que l'app marche ENTIÈREMENT sans réseau ; deux formules promettaient trop et sont corrigées, courtes,
+#    sans JSON-LD (elles n'y sont pas) :
+#    - comparaison Jane : « rien ne se perd » / “nothing is lost” (une note au dossier ne s'enregistre pas sans réseau) ;
+#    - classements : « fonctions de base même sans réseau » / “core features even without a connection”.
+_r('cliniq-pro-ou-jane.html', '<strong>Sans réseau, chez la patiente ou le patient, rien ne se perd.</strong>',
+   "<strong>Sans réseau, chez la patiente ou le patient, vous n'êtes pas bloquée ni bloqué.</strong>", 1)
+_r('en/cliniq-pro-vs-jane.html', "<strong>With no signal at your patient's home, nothing is lost.</strong>",
+   "<strong>With no signal at your patient's home, you're not stuck.</strong>", 1)
+_r('meilleurs-logiciels-sante-a-son-compte-canada.html', 'fonctions de base même sans réseau,',
+   'dossiers récents consultables sans réseau (pour enregistrer, il faut le réseau),', 1)
+for f in ('en/best-clinic-software-canada.html', 'en/best-software-self-employed-health-professionals-canada.html'):
+    _r(f, 'core features even without a connection,', 'recent records viewable without a connection (saving needs the network),', 1)
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 12 ({e})')
+if erreurs or len(TEXTES) != 7:
+    print("ARRÊT (partie 12) — rien n'a été écrit par la partie 12 ; à vérifier :"); print('\n'.join(erreurs) or 'pages manquantes')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 12) : {len(TEXTES)} pages (guide « Bien démarrer » : le réseau ; ce que le site promet sans réseau, FR et EN)')
