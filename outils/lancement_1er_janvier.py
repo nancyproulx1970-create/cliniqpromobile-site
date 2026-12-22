@@ -654,6 +654,8 @@ print("OK (partie 9) : page d'abonnement, FR et EN (abonnée App Store, ancienne
 
 # ---------------------------------------------------------------- partie 10 (22/12/2026) — EN ATTENTE du oui de Nancy (22/12)
 # Textes NOUVEAUX, EN ATTENTE du oui de Nancy (22/12) :
+#   A. case postale et conditions du 1er janvier 2027 (conditions.html, en/terms.html : les seules pages qui montrent
+#      une adresse), textes de docs/lancement/PARTIE10_ADRESSE_ET_CONDITIONS.md du dépôt de l'app (voir plus bas) ;
 #   B. appareils et réservation en ligne : une phrase visible sur chaque page de MÉTIER (logiciel-* et leurs
 #      équivalents en/) et de COMPARAISON (cliniq-pro-ou-*, alternatives à Jane, classements), qui nomme
 #      iPhone, iPad et Android, et la réservation en ligne (page reservation-en-ligne.html / en/online-booking.html ;
@@ -773,6 +775,97 @@ _faq('en/faq.html', '“Your trial has ended. Your records can still be viewed a
 _faq('logiciel-soins-podologiques.html', 'vos dossiers restent consultables et exportables.', 'vos dossiers restent consultables et exportables pendant 90 jours.')
 _faq('en/foot-care.html', 'your records stay viewable and exportable.', 'your records stay viewable and exportable for 90 days.')
 
+# A. Case postale et conditions d'utilisation du 1er janvier 2027 (FR et EN). Textes EN ATTENTE du oui de Nancy (22/12),
+#    repris MOT POUR MOT du bloc de docs/lancement/PARTIE10_ADRESSE_ET_CONDITIONS.md (dépôt de l'app, main 37094186 ;
+#    textes identiques à la version v7-2027-01-01 de textes_legaux, sauf les liens HTML). Seule différence avec le
+#    bloc : _p10 et _p10_motif travaillent dans TEXTES (la même mémoire que B et C), pour que la partie 10 entière
+#    soit tout-ou-rien. Le dépôt du site est PUBLIC : l'ancien préambule est visé par un MOTIF, jamais en clair.
+#    a) préambule : siège « à Varennes (Québec) » + adresse de correspondance = case postale ;
+#    b) date de mise à jour + section « Ce qui a changé le 1er janvier 2027 » ;
+#    c) art. 6.1 : les deux façons de payer (site/Stripe, App Store), prix, avis de renouvellement, arrêt, remboursement ;
+#    d) art. 14.3 : le bouton de l'app s'appelle « Supprimer mon compte » (458 : afficher_confidentialite.dart).
+#    Ailleurs sur le site, aucune adresse (vérifié sur la copie après les parties 1 à 9 : seules ces deux pages).
+def _p10(f, avant, apres, attendu=1):
+    s = _lire(f); k = s.count(avant)
+    if k != attendu: erreurs.append(f'{f} : {k} au lieu de {attendu} : {avant[:70]}'); return
+    TEXTES[f] = s.replace(avant, apres)
+def _p10_motif(f, motif, apres):
+    s = _lire(f); k = len(re.findall(motif, s))
+    if k != 1: erreurs.append(f'{f} : préambule trouvé {k} fois au lieu de 1'); return
+    TEXTES[f] = re.sub(motif, lambda m: apres, s)
+NBSP = '\u00a0'
+PORTAIL = 'https://billing.stripe.com/p/login/00wdRb1P0enlfZGassbV600'
+
+# --- conditions.html (FR) ---
+F = 'conditions.html'
+_p10(F, '<p><em>Dernière mise à jour : 26 novembre 2026</em></p>',
+     '<p><em>Dernière mise à jour : 1er janvier 2027</em></p>\n'
+     '<h2 id="ce-qui-a-change-2027">Ce qui a changé le 1er janvier 2027</h2>\n'
+     '<ul>\n'
+     '<li><p>Préambule : l’adresse de correspondance de CliniQ Pro est maintenant une case postale : C. P. 3, succ. Bureau-chef, Varennes (Québec) J3X 1P9.</p></li>\n'
+     '<li><p>Article 6.1 : il décrit les deux façons de payer l’abonnement (sur le site, par Stripe ; sur iPhone et iPad, dans l’application, par l’App Store), avec, pour chacune, le prix, l’arrêt et le remboursement.</p></li>\n'
+     '<li><p>Article 14.3 : il donne le nom du bouton de l’application, « Supprimer mon compte ».</p></li>\n'
+     '</ul>\n'
+     '<p>Rien ne change pour un abonnement payé sur le site. Le reste des conditions est inchangé.</p>')
+_p10_motif(F, r'dont le siège social est situé au \d+, rue de la \w+, Varennes \(Québec\), J3X ?\d[A-Z]\d représentée',
+     'dont le siège social est situé à Varennes (Québec) et dont l’adresse de correspondance est C. P. 3, succ. Bureau-chef, Varennes (Québec) J3X 1P9, représentée')
+_p10(F, '<p><strong>Prix.</strong> 44,95 $ par mois ou 449,50 $ par année, en dollars canadiens. Les taxes s’ajoutent selon votre province.</p>',
+     '<p><strong>Prix.</strong> Sur le site : 44,95 $ par mois ou 449,50 $ par année, en dollars canadiens ; les taxes s’ajoutent selon votre province. Dans l’application sur iPhone et iPad, par l’App Store : 49,99 $ par mois ou 499,99 $ par année, en dollars canadiens ; le prix affiché par l’App Store au moment de l’achat fait foi, et les taxes applicables sont perçues par Apple.</p>')
+_p10(F, '<p><strong>Paiement.</strong> L’abonnement se paie d’avance. Le paiement est traité par le fournisseur Stripe.</p>',
+     '<p><strong>Paiement.</strong> L’abonnement se paie d’avance, de l’une de deux façons : sur le site de CliniQ Pro, par carte, le paiement étant alors traité par le fournisseur Stripe ; ou, sur iPhone et iPad, dans l’application, par l’App Store lorsque l’abonnement y est offert, le paiement étant alors encaissé par Apple selon les conditions de l’App Store.</p>')
+_p10(F, '<p>Nous vous envoyons un avis de renouvellement trente (30) jours avant la date automatique de renouvellement d’un abonnement annuel.</p>',
+     '<p>Pour un abonnement annuel payé sur le site, nous vous envoyons un avis de renouvellement par courriel au moins trente (30) jours avant la date du renouvellement automatique. Pour un abonnement payé par l’App Store, la date du renouvellement est indiquée dans Réglages → votre nom → Abonnements, sur votre iPhone ou iPad.</p>')
+_p10(F, '<p><strong>Arrêt.</strong> Vous pouvez arrêter votre abonnement à tout moment via la Plateforme «' + NBSP + 'gérer mon abonnement' + NBSP + '». Vous gardez l’accès à la Plateforme uniquement jusqu’à la fin de la période payée.</p>',
+     '<p><strong>Arrêt.</strong> Vous pouvez arrêter votre abonnement à tout moment, là où vous l’avez payé : sur le site, par le lien « <a href="' + PORTAIL + '" rel="nofollow">Gérer mon abonnement</a> » de la page <a href="abonnement.html">Abonnement</a> (portail de paiement Stripe) ; par l’App Store, dans Réglages → votre nom → Abonnements, sur votre iPhone ou iPad. Vous gardez l’accès à la Plateforme uniquement jusqu’à la fin de la période payée.</p>')
+_p10(F, '<p>Toute période mensuelle ou annuelle commencée n’est pas remboursée, sauf si une loi s’applique à l’Utilisateur et lui donne ce droit.</p>',
+     '<p>Toute période mensuelle ou annuelle commencée n’est pas remboursée, sauf si une loi s’applique à l’Utilisateur et lui donne ce droit. Un abonnement payé par l’App Store ne peut être remboursé que par Apple, selon ses propres règles ; CliniQ Pro ne peut pas effectuer ce remboursement.</p>')
+_p10(F, '<p>Vous pouvez demander la fermeture de votre compte directement sur la Plateforme.</p>',
+     '<p>Vous pouvez demander la fermeture de votre compte directement sur la Plateforme, par le bouton « Supprimer mon compte » (Paramètres › Confidentialité et règles).</p>')
+_p10(F, ', ou par la page « Fermer mon compte » sur la Plateforme.</p>',
+     ', ou par le bouton « Supprimer mon compte » de la Plateforme. La page « <a href="fermeture-compte.html">Fermer mon compte</a> » du site www.cliniqpromobile.ca explique la marche à suivre.</p>')
+
+# --- en/terms.html (EN) ---
+F = 'en/terms.html'
+_p10(F, '<p><em>Last updated: November 26, 2026</em></p>',
+     '<p><em>Last updated: January 1, 2027</em></p>\n'
+     '<h2 id="what-changed-2027">What changed on January 1, 2027</h2>\n'
+     '<ul>\n'
+     '<li><p>Preamble: CliniQ Pro’s mailing address is now a post office box: PO Box 3, Stn Main, Varennes, Quebec J3X 1P9.</p></li>\n'
+     '<li><p>Article 6.1: it describes the two ways to pay for the subscription (on the website, through Stripe; on iPhone and iPad, in the app, through the App Store), with the price, stopping and refunds for each.</p></li>\n'
+     '<li><p>Article 14.3: it gives the name of the app’s button, “Delete my account”.</p></li>\n'
+     '</ul>\n'
+     '<p>Nothing changes for a subscription paid on the website. The rest of these terms is unchanged.</p>')
+_p10_motif(F, r'with its head office at \d+, rue de la \w+, Varennes \(Québec\), J3X ?\d[A-Z]\d, represented',
+     'with its head office in Varennes (Québec) and its mailing address at PO Box 3, Stn Main, Varennes, Quebec J3X 1P9, represented')
+_p10(F, '<p><strong>Price.</strong> $44.95 per month or $449.50 per year, in Canadian dollars. Taxes are added according to your province.</p>',
+     '<p><strong>Price.</strong> On the website: $44.95 per month or $449.50 per year, in Canadian dollars; taxes are added according to your province. In the app on iPhone and iPad, through the App Store: $49.99 per month or $499.99 per year, in Canadian dollars; the price shown by the App Store at the time of purchase applies, and applicable taxes are collected by Apple.</p>')
+_p10(F, '<p><strong>Payment.</strong> The subscription is paid in advance. Payment is processed by the provider Stripe.</p>',
+     '<p><strong>Payment.</strong> The subscription is paid in advance, in one of two ways: on the CliniQ Pro website, by card, in which case payment is processed by the provider Stripe; or, on iPhone and iPad, in the app, through the App Store where the subscription is offered there, in which case payment is collected by Apple under the App Store terms.</p>')
+_p10(F, '<p>We send you a renewal notice thirty (30) days before the automatic renewal date of an annual subscription.</p>',
+     '<p>For an annual subscription paid on the website, we send you a renewal notice by email at least thirty (30) days before the automatic renewal date. For a subscription paid through the App Store, the renewal date is shown in Settings → your name → Subscriptions on your iPhone or iPad.</p>')
+_p10(F, '<p><strong>Stopping.</strong> You can stop your subscription at any time on the Platform, under “Manage my subscription”. You keep access to the Platform only until the end of the paid period.</p>',
+     '<p><strong>Stopping.</strong> You can stop your subscription at any time, where you paid for it: on the website, through the “<a href="' + PORTAIL + '" rel="nofollow">Manage my subscription</a>” link on the <a href="subscribe.html">Subscribe</a> page (Stripe payment portal); through the App Store, in Settings → your name → Subscriptions on your iPhone or iPad. You keep access to the Platform only until the end of the paid period.</p>')
+_p10(F, '<p>Any monthly or annual period that has begun is not refunded, unless a law that applies to the User gives them that right.</p>',
+     '<p>Any monthly or annual period that has begun is not refunded, unless a law that applies to the User gives them that right. A subscription paid through the App Store can be refunded only by Apple, under its own rules; CliniQ Pro cannot issue that refund.</p>')
+_p10(F, '<p>You can ask to close your account directly on the Platform.</p>',
+     '<p>You can ask to close your account directly on the Platform, with the “Delete my account” button (Settings › Privacy and rules).</p>')
+_p10(F, ', or through the “Close my account” page on the Platform.</p>',
+     ', or with the “Delete my account” button on the Platform. The “<a href="close-account.html">Close my account</a>” page of the website www.cliniqpromobile.ca explains the steps.</p>')
+
+# --- contrôles : plus aucune adresse de la maison, case postale présente une fois, rien d'autre touché ---
+for f, cp in (('conditions.html', 'C. P. 3, succ. Bureau-chef, Varennes (Québec) J3X 1P9'),
+              ('en/terms.html', 'PO Box 3, Stn Main, Varennes, Quebec J3X 1P9')):
+    s = TEXTES.get(f, '')
+    # Aucune adresse civique de Varennes, aucun autre code postal de Varennes que celui de la case postale.
+    if re.search(r'\d+, rue de la \w+, Varennes', s) or re.search(r'J3X ?(?!1P9)\d[A-Z]\d', s):
+        erreurs.append(f'{f} : une adresse civique ou un code postal de Varennes reste dans la page')
+    if s.count(cp) != 2: erreurs.append(f'{f} : case postale vue {s.count(cp)} fois (2 attendues : préambule et « Ce qui a changé »)')
+# A, dernier contrôle : plus aucune adresse civique de la maison sur tout le site (même motif, toutes les pages).
+for f in FR + EN:
+    g = f.replace('\\', '/')                # sous Windows, glob rend « en\\terms.html »
+    t = TEXTES[g] if g in TEXTES else open(f, encoding='utf-8').read()
+    if re.search(r'\d+, rue de la \w+, Varennes', t): erreurs.append(f'{f} : une adresse civique de Varennes reste')
+
 # (fin de la partie 10 : comptes de la phrase B, vérification du JSON-LD, puis écriture)
 napp = sum(s.count(APP_FR) for f, s in TEXTES.items() if not f.startswith('en'))
 napp_en = sum(s.count(APP_EN) for f, s in TEXTES.items() if f.startswith('en'))
@@ -787,4 +880,4 @@ if erreurs:
     print(REMETTRE); sys.exit(1)
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
-print(f'OK (partie 10) : {len(TEXTES)} pages (appareils et réservation en ligne, fin de l\'essai sur iPhone, 90 jours) — EN ATTENTE du oui de Nancy')
+print(f'OK (partie 10) : {len(TEXTES)} pages (case postale et conditions, appareils et réservation en ligne, fin de l\'essai sur iPhone, 90 jours) — EN ATTENTE du oui de Nancy')
