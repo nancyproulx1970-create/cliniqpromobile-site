@@ -559,6 +559,29 @@ _r('en/massage-therapy.html',
    'Yes. In your profile, choose &quot;Both&quot;: each client is marked &quot;Seen at the clinic&quot; or &quot;Seen at home&quot;, and',
    'Yes. In your profile, keep &quot;At home&quot; checked and tap &quot;Add a location&quot; for your clinic: each client is marked &quot;Seen at home&quot; or with the name of your clinic, and', 1)
 
+# C. Parcours d'une nouvelle personne (textes proposés par Claude Code le 22/12, EN ATTENTE du oui de Nancy).
+# C1. Les dossiers restent consultables et exportables PENDANT 90 JOURS (comme le dit déjà la FAQ).
+_r('tarifs.html', "À la fin de l'essai, vos dossiers restent consultables et exportables, même si vous ne vous abonnez pas.",
+   "À la fin de l'essai, vos dossiers restent consultables et exportables pendant 90 jours, même si vous ne vous abonnez pas.", 1)
+_r('en/pricing.html', "When the trial ends, your records stay available to view and export, even if you don't subscribe.",
+   "When the trial ends, your records stay available to view and export for 90 days, even if you don't subscribe.", 1)
+_r('tarifs.html', 'Les périodes commencées ne sont pas remboursées. Vos dossiers restent consultables et exportables.',
+   'Les périodes commencées ne sont pas remboursées. Vos dossiers restent ensuite consultables et exportables pendant 90 jours.', 2)
+_r('en/pricing.html', 'Periods already started are not refunded. Your records stay available to view and export.',
+   'Periods already started are not refunded. Your records then stay available to view and export for 90 days.', 2)
+# C2. « Comment s'abonner » (texte laissé par la partie 3) : la page Abonnement, et l'achat dans l'app sur iPhone et iPad.
+_r('tarifs.html', "<p>L'abonnement se fait sur ce site, en ligne. Vous recevrez un courriel avant la fin de votre essai avec le lien pour vous abonner.</p>",
+   "<p>L'abonnement se fait en ligne, sur la page <a href=\"abonnement.html\">Abonnement</a> de ce site. Sur iPhone et iPad, vous pouvez aussi vous abonner dans l'application. Vous recevrez un courriel avant la fin de votre essai avec le lien pour vous abonner.</p>", 1)
+_r('en/pricing.html', "<p>You subscribe on this website, online. Before your trial ends, you'll get an email with the link to subscribe.</p>",
+   "<p>You subscribe online, on this website's <a href=\"subscribe.html\">Subscribe</a> page. On iPhone and iPad, you can also subscribe in the app. Before your trial ends, you'll get an email with the link to subscribe.</p>", 1)
+# C3. FAQ « essai terminé » : où s'abonner (lien dans la copie visible seulement, pas dans le JSON-LD).
+_faq('faq.html', 'Pour continuer, suivez les indications de la fenêtre ' + q('Essai terminé') + '.',
+     "Pour continuer, abonnez-vous sur la page Abonnement de ce site (le lien est aussi dans le courriel reçu avant la fin de l'essai). Sur iPhone et iPad, vous pouvez aussi vous abonner dans l'application.",
+     apres_vis='Pour continuer, abonnez-vous sur la page <a href="abonnement.html">Abonnement</a> de ce site (le lien est aussi dans le courriel reçu avant la fin de l&#x27;essai). Sur iPhone et iPad, vous pouvez aussi vous abonner dans l&#x27;application.')
+_faq('en/faq.html', 'To continue, follow the instructions in the “Trial ended” window.',
+     "To continue, subscribe on this website's Subscribe page (the link is also in the email you get before your trial ends). On iPhone and iPad, you can also subscribe in the app.",
+     apres_vis='To continue, subscribe on this website&#x27;s <a href="subscribe.html">Subscribe</a> page (the link is also in the email you get before your trial ends). On iPhone and iPad, you can also subscribe in the app.')
+
 # (fin de la partie 8 : vérification du JSON-LD et écriture)
 for f, s in TEXTES.items():
     for b in _LD.findall(s):
