@@ -53,9 +53,16 @@ if EN_LIGNE == 'android':
          "Bientôt sur iPhone et iPad&nbsp;: si vous vous abonnez dans l'application, par l'App Store, le prix sera de"),
         ("If you subscribe in the app on iPhone or iPad, through the App Store, the price is",
          "Coming soon on iPhone and iPad: if you subscribe in the app, through the App Store, the price will be"),
-        # Partie 10 de la bascule (EN ATTENTE du oui de Nancy, 22/12) : la phrase des appareils.
+        # Partie 10 de la bascule (EN ATTENTE du oui de Nancy, 22/12) : la phrase des appareils, et les deux
+        # précisions iPhone de la FAQ « fin de l'essai » (sans objet tant que l'app n'est pas dans l'App Store).
         ("iPhone, iPad et Android", "Android (bientôt sur iPhone et iPad)"),
         ("iPhone, iPad and Android", "Android (coming soon on iPhone and iPad)"),
+        (" Sur iPhone et iPad, ce compte à rebours ne s'affiche pas\u00a0: l'avis vous arrive par courriel avant la fin de l'essai.", ""),
+        (" Sur iPhone et iPad, ce compte à rebours ne s&#x27;affiche pas\u00a0: l&#x27;avis vous arrive par courriel avant la fin de l&#x27;essai.", ""),
+        (" Sur iPhone et iPad, ce message commence par «\u00a0Création désactivée sur ce compte.\u00a0» au lieu de «\u00a0Votre essai est terminé.\u00a0»", ""),
+        (" On iPhone and iPad, this countdown isn't shown: the notice comes by email before your trial ends.", ""),
+        (" On iPhone and iPad, this countdown isn&#x27;t shown: the notice comes by email before your trial ends.", ""),
+        (" On iPhone and iPad, this message starts with “Creating is turned off for this account.” instead of “Your trial has ended.”", ""),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -128,12 +135,15 @@ if EN_LIGNE == 'android':
             t = TEXTES[f]
             if re.search(r'(vous pouvez aussi vous abonner dans l(\'|&#x27;|’)application|you can also subscribe in the app)', t, re.I):
                 erreurs.append(f"{f} : une phrase promet encore l'abonnement dans l'app iPhone")
-# Partie 10 : la phrase des appareils ne doit plus nommer la boutique absente comme si l'app y était.
+# Partie 10 : la phrase des appareils ne doit plus nommer la boutique absente comme si l'app y était ; en Android
+# seul, plus de précision « sur iPhone et iPad » dans la FAQ « fin de l'essai ».
 for f in fichiers:
     if f in TEXTES:
         t = TEXTES[f]
         if 'iPhone, iPad et Android' in t or 'iPhone, iPad and Android' in t:
             erreurs.append(f'{f} : la phrase des appareils nomme encore les trois')
+        if EN_LIGNE == 'android' and re.search(r'ce compte à rebours ne s|ce message commence par «\u00a0Création désactivée|this countdown isn|this message starts with “Creating', t):
+            erreurs.append(f"{f} : une précision « sur iPhone et iPad » reste dans la FAQ « fin de l'essai »")
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))

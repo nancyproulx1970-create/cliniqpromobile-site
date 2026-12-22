@@ -657,7 +657,12 @@ print("OK (partie 9) : page d'abonnement, FR et EN (abonnée App Store, ancienne
 #      fixes, clinique, CHSLD, résidence ; le domicile reste au téléphone). Si la page dit déjà l'un des deux, la
 #      phrase ne le répète pas. Les appareils s'écrivent TOUJOURS « iPhone, iPad et Android » / « iPhone, iPad and
 #      Android » : variante_une_boutique.py vise exactement ces mots (une seule boutique en ligne).
-#   C. (étape suivante)
+#   C. parcours d'une nouvelle personne (docs/audit/PARCOURS_NOUVELLE_PERSONNE_2026-12-22.md du dépôt de l'app),
+#      ce qui restait après les parties 8 et 9 : n° 8 (FAQ « fin de l'essai » : le compte à rebours et le message
+#      « Votre essai est terminé » sont ceux d'Android ; sur iPhone, l'avis arrive par courriel — app 458,
+#      choses_a_completer.dart, « !isiOS » ; courriels-fin-essai envoie à tout compte en essai, sans regarder
+#      l'appareil) et n° 10 (soins de pieds : « restent consultables » → pendant 90 jours). N° 9 : fait (partie 8,
+#      C2 et C3). N° 12 : fait (partie 9).
 # Tout en mémoire (comme la partie 8) : si un seul compte n'est pas exact, rien n'est écrit.
 erreurs = []
 TEXTES = {}
@@ -745,6 +750,25 @@ _faq('logiciel-clinique-sante.html', 'une application mobile pour Android et iPh
 _faq('en/clinic-software.html', 'a mobile app for Android and iPhone (phone and tablet) that does',
      f'a mobile app for phone and tablet, on {APP_EN}, that does')
 
+# C8. FAQ « Que se passe-t-il à la fin de mon essai gratuit ? » : le compte à rebours et le message de fin sont
+#     ceux d'Android. App 458, choses_a_completer.dart : « !isiOS && statut == 'essai' && jours <= 7 » pour le
+#     compte à rebours ; sur iPhone, le bandeau dit « Création désactivée sur ce compte. Vos dossiers restent
+#     consultables et exportables. » (EN : “Creating is turned off for this account. …”, traductions_en.dart).
+#     Le courriel de fin d'essai (courriels-fin-essai) part à tout compte en essai, quel que soit l'appareil.
+_faq('faq.html', "Dans les 7 derniers jours, l'accueil vous avertit" + NB + ':', "Sur Android, dans les 7 derniers jours, l'accueil vous avertit" + NB + ':')
+_faq('faq.html', '(ou ' + q('Votre essai gratuit se termine demain.') + ').',
+     '(ou ' + q('Votre essai gratuit se termine demain.') + "). Sur iPhone et iPad, ce compte à rebours ne s'affiche pas" + NB + ": l'avis vous arrive par courriel avant la fin de l'essai.")
+_faq('faq.html', q('Votre essai est terminé. Vos dossiers restent consultables et exportables.') + ' Si vous essayez',
+     q('Votre essai est terminé. Vos dossiers restent consultables et exportables.') + ' Sur iPhone et iPad, ce message commence par ' + q('Création désactivée sur ce compte.') + ' au lieu de ' + q('Votre essai est terminé.') + ' Si vous essayez')
+_faq('en/faq.html', 'During the last 7 days, the home screen warns you:', 'On Android, during the last 7 days, the home screen warns you:')
+_faq('en/faq.html', '(or “Your free trial ends tomorrow.”).',
+     "(or “Your free trial ends tomorrow.”). On iPhone and iPad, this countdown isn't shown: the notice comes by email before your trial ends.")
+_faq('en/faq.html', '“Your trial has ended. Your records can still be viewed and exported.” If you try',
+     '“Your trial has ended. Your records can still be viewed and exported.” On iPhone and iPad, this message starts with “Creating is turned off for this account.” instead of “Your trial has ended.” If you try')
+# C10. Soins de pieds : la lecture seule dure 90 jours (conditions, art. 14.1), copie visible + JSON-LD.
+_faq('logiciel-soins-podologiques.html', 'vos dossiers restent consultables et exportables.', 'vos dossiers restent consultables et exportables pendant 90 jours.')
+_faq('en/foot-care.html', 'your records stay viewable and exportable.', 'your records stay viewable and exportable for 90 days.')
+
 # (fin de la partie 10 : comptes de la phrase B, vérification du JSON-LD, puis écriture)
 napp = sum(s.count(APP_FR) for f, s in TEXTES.items() if not f.startswith('en'))
 napp_en = sum(s.count(APP_EN) for f, s in TEXTES.items() if f.startswith('en'))
@@ -759,4 +783,4 @@ if erreurs:
     print(REMETTRE); sys.exit(1)
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
-print(f'OK (partie 10) : {len(TEXTES)} pages (appareils et réservation en ligne) — EN ATTENTE du oui de Nancy')
+print(f'OK (partie 10) : {len(TEXTES)} pages (appareils et réservation en ligne, fin de l\'essai sur iPhone, 90 jours) — EN ATTENTE du oui de Nancy')
