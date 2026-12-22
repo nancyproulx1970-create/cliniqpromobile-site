@@ -1001,3 +1001,34 @@ if erreurs or len(TEXTES) != 7:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 12) : {len(TEXTES)} pages (guide « Bien démarrer » : le réseau ; ce que le site promet sans réseau, FR et EN)')
+
+# ---------------------------------------------------------------- partie 13 (22/12/2026) — demandée par l'intermédiaire (22/12)
+# Adresse de soutien en ANGLAIS : support@cliniqpromobile.ca (le français garde soutien@). Une seule page anglaise
+# servie disait encore soutien@ : en/account-confirmed.html (lien mailto + texte affiché, une ligne, 2 occurrences).
+# Restent, VOULUS : la ligne « - Français : soutien@… » de llms.txt (1) et le texte français de js/aide.js (1).
+# Contrôle final sur TOUT ce qui se publie en anglais (en/*.html, rdv/*.html, llms.txt, js/*.js, sitemap.xml,
+# robots.txt) : soutien@ seulement aux endroits voulus, au compte exact. Tout en mémoire : rien n'est écrit si un
+# compte est faux.
+erreurs = []
+TEXTES = {}
+_r('en/account-confirmed.html',
+   '<a href="mailto:soutien@cliniqpromobile.ca">soutien@cliniqpromobile.ca</a>',
+   '<a href="mailto:support@cliniqpromobile.ca">support@cliniqpromobile.ca</a>', 1)
+RESTE_SOUTIEN = {'llms.txt': 1, 'js/aide.js': 1}
+publies_en = [x.replace(os.sep, '/') for x in glob.glob('en/*.html') + glob.glob('rdv/*.html') + glob.glob('js/*.js')] \
+             + [x for x in ('llms.txt', 'sitemap.xml', 'robots.txt') if os.path.exists(x)]
+for f in publies_en:
+    t = TEXTES[f] if f in TEXTES else open(f, encoding='utf-8').read()
+    k = t.count('soutien@'); permis = RESTE_SOUTIEN.get(f, 0)
+    if k != permis: erreurs.append(f'{f} : « soutien@ » {k} fois au lieu de {permis}')
+for f, ligne in (('llms.txt', '- Français : soutien@cliniqpromobile.ca'),
+                 ('js/aide.js', "Écrivez-nous à soutien@cliniqpromobile.ca.")):
+    if ligne not in open(f, encoding='utf-8').read(): erreurs.append(f'{f} : la mention française voulue a changé')
+if 'en/account-confirmed.html' in TEXTES and TEXTES['en/account-confirmed.html'].count('support@cliniqpromobile.ca') != 3:
+    erreurs.append('en/account-confirmed.html : « support@ » pas 3 fois après la partie 13')
+if erreurs or len(TEXTES) != 1:
+    print("ARRÊT (partie 13) — rien n'a été écrit par la partie 13 ; à vérifier :"); print('\n'.join(erreurs) or 'page manquante')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 13) : {len(TEXTES)} page (adresse de soutien en anglais : support@, en/account-confirmed.html)')
