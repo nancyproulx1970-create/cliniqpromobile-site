@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# Variante « UNE SEULE BOUTIQUE EN LIGNE » de la bascule du 1er janvier (EXAMEN_JOUR_J, B0.3 bis).
+# Écrite le 21/12/2026. À lancer APRÈS outils/lancement_1er_janvier.py, et seulement si une des deux
+# fiches ne répond pas publiquement le 1er (B0.3) :
+#     python outils/variante_une_boutique.py android     # seule Google Play est en ligne
+#     python outils/variante_une_boutique.py ios         # seul l'App Store est en ligne
+# Pour la boutique ABSENTE : le gros bouton du haut de l'accueil disparaît ; les cartes redeviennent
+# « bientôt » SANS LIEN ; les phrases qui nomment les deux boutiques nomment la seule en ligne.
+# Règle : JAMAIS un lien vers une fiche qui ne répond pas. Le script s'arrête et ne laisse rien à moitié
+# si un lien de la boutique absente reste quelque part.
+# Quand la 2e boutique arrive : relancer lancement_1er_janvier.py sur une copie propre (les deux).
+import glob, os, re, sys
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
+if len(sys.argv) != 2 or sys.argv[1] not in ('android', 'ios'):
+    sys.exit('usage : variante_une_boutique.py android|ios  (la boutique EN LIGNE)')
+EN_LIGNE = sys.argv[1]
+ABSENT_URL = r'https://apps\.apple\.com/ca/app/id6832005545' if EN_LIGNE == 'android' else r'https://play\.google\.com/store/apps/details\?id=ca\.cliniqpromobile\.app'
+# Chemins toujours avec « / » (sous Windows, glob rend « en\\index.html » : la langue était mal lue).
+fichiers = [x.replace(os.sep, '/') for x in glob.glob('*.html') + glob.glob('en/*.html')] + ['llms.txt', 'js/aide.js']
+erreurs, compte = [], {'bouton_haut': 0, 'carte': 0, 'phrase': 0}
+
+# Phrases qui nomment les deux boutiques -> la seule en ligne (FR puis EN).
+if EN_LIGNE == 'android':
+    PHRASES = [
+        ("Google Play et l'App Store", "Google Play (l'App Store suivra bientôt)"),
+        ("Google Play et l&#x27;App Store", "Google Play (l&#x27;App Store suivra bientôt)"),
+        ("Google Play et l’App Store", "Google Play (l’App Store suivra bientôt)"),
+        ("Google Play and the App Store", "Google Play (the App Store is coming soon)"),
+        ("(Google Play et App Store)", "(Google Play ; App Store bientôt)"),
+        ("(Google Play and App Store)", "(Google Play; App Store coming soon)"),
+    ]
+    CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
+else:
+    PHRASES = [
+        ("Google Play et l'App Store", "l'App Store (Google Play suivra bientôt)"),
+        ("Google Play et l&#x27;App Store", "l&#x27;App Store (Google Play suivra bientôt)"),
+        ("Google Play et l’App Store", "l’App Store (Google Play suivra bientôt)"),
+        ("Google Play and the App Store", "the App Store (Google Play is coming soon)"),
+        ("(Google Play et App Store)", "(App Store ; Google Play bientôt)"),
+        ("(Google Play and App Store)", "(App Store; Google Play coming soon)"),
+    ]
+    CARTE = {('fr', 'Android'): "Android · bientôt sur", ('en', 'Android'): "Android · coming soon on"}
+
+ancre = re.compile(r'\n?<a href="' + ABSENT_URL + r'[^"]*" rel="noopener" style="([^"]*)">(.*?)</a>', re.S)
+
+def remplacer_ancre(m, langue):
+    style, interieur = m.group(1), m.group(2)
+    if 'border-radius: 999px' in style:          # gros bouton du haut de l'accueil : retiré
+        compte['bouton_haut'] += 1
+        return ''
+    if 'flex-direction: column' in style:         # carte : redevient « bientôt », sans lien
+        compte['carte'] += 1
+        style = style.replace('text-decoration: none; ', '')
+        def libelle(mm):
+            for (lg, debut), neuf in CARTE.items():
+                if lg == langue and mm.group(1).startswith(debut):
+                    return mm.group(0).replace(mm.group(1), neuf)
+            erreurs.append(f'libellé de carte inconnu : {mm.group(1)}')
+            return mm.group(0)
+        interieur = re.sub(r'<span style="font-size: 14px; opacity: \.85">([^<]*)</span>', libelle, interieur, count=1)
+        return ('\n' if m.group(0).startswith('\n') else '') + f'<span style="{style}">{interieur}</span>'
+    erreurs.append(f'lien de la boutique absente de forme inconnue : {m.group(0)[:90]}')
+    return m.group(0)
+
+for f in fichiers:
+    if not os.path.exists(f):
+        continue
+    s = open(f, encoding='utf-8').read()
+    langue = 'en' if f.startswith('en/') else 'fr'
+    s2 = ancre.sub(lambda m: remplacer_ancre(m, langue), s)
+    for avant, apres in PHRASES:
+        n = s2.count(avant)
+        if n:
+            s2 = s2.replace(avant, apres)
+            compte['phrase'] += n
+    if re.search(ABSENT_URL, s2):
+        erreurs.append(f'{f} : un lien vers la boutique ABSENTE reste')
+    if s2 != s:
+        open(f, 'w', encoding='utf-8').write(s2)
+
+# Ce qui nomme encore les deux plateformes sans lien : à relire à la main (pas une erreur).
+a_relire = []
+for f in fichiers:
+    if os.path.exists(f):
+        for l in open(f, encoding='utf-8').read().splitlines():
+            if re.search(r'Android (et|and) iPhone', l) and len(a_relire) < 12:
+                a_relire.append(f'{f} : {l.strip()[:110]}')
+
+print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
+if a_relire:
+    print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))
+if erreurs:
+    print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+print('OK')
