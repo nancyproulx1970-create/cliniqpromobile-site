@@ -63,6 +63,9 @@ if EN_LIGNE == 'android':
         (" On iPhone and iPad, this countdown isn't shown: the notice comes by email before your trial ends.", ""),
         (" On iPhone and iPad, this countdown isn&#x27;t shown: the notice comes by email before your trial ends.", ""),
         (" On iPhone and iPad, this message starts with “Creating is turned off for this account.” instead of “Your trial has ended.”", ""),
+        # 22/12 (répétition de la partie 10) : la FAQ des soins infirmiers (visible + JSON-LD) disait encore l'app
+        # offerte sur iPhone ou iPad au présent.
+        ("CliniQ Pro est offerte sur Android et sur iPhone ou iPad,", "CliniQ Pro est offerte sur Android (bientôt sur iPhone et iPad),"),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -144,6 +147,9 @@ for f in fichiers:
             erreurs.append(f'{f} : la phrase des appareils nomme encore les trois')
         if EN_LIGNE == 'android' and re.search(r'ce compte à rebours ne s|ce message commence par «\u00a0Création désactivée|this countdown isn|this message starts with “Creating', t):
             erreurs.append(f"{f} : une précision « sur iPhone et iPad » reste dans la FAQ « fin de l'essai »")
+        # 22/12 : plus aucune phrase qui dit l'app offerte ou disponible sur iPhone ou iPad, au présent.
+        if EN_LIGNE == 'android' and re.search(r'(offerte?s?|disponibles?) sur [^.<"]{0,40}iPhone ou iPad|(available|offered) on [^.<"]{0,40}iPhone or iPad', t):
+            erreurs.append(f'{f} : une phrase dit encore l\'app offerte sur iPhone ou iPad')
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))
