@@ -62,6 +62,9 @@ remplacer(EN, 'At launch, it will be available on Google Play and the App Store.
 # 4. Accueil : haut de page et section « Téléchargez »
 for f, L in (('index.html', 'fr'), ('en/index.html', 'en')):
     s = open(f, encoding='utf-8').read()
+    # 22/12 (répétition de la partie 10) : la page n'est écrite que si TOUS ses repères sont trouvés. Sinon, une
+    # relance sur un site déjà basculé en variante « ios » remettait le lien Google Play sur la carte de l'accueil.
+    n_err = len(erreurs)
     # compte à rebours retiré
     s2 = re.sub(r'<div id="decompte".*?</div>\n', '', s, count=1, flags=re.S)
     if s2 == s: erreurs.append(f'{f} : compte à rebours introuvable')
@@ -94,7 +97,8 @@ for f, L in (('index.html', 'fr'), ('en/index.html', 'en')):
         for a, b in pairs:
             if s.count(a) != 1: erreurs.append(f'{f} : {s.count(a)} fois : {a[:70]}')
             s = s.replace(a, b)
-    open(f, 'w', encoding='utf-8').write(s)
+    if len(erreurs) == n_err:
+        open(f, 'w', encoding='utf-8').write(s)
 
 if erreurs:
     print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); print(REMETTRE); sys.exit(1)
