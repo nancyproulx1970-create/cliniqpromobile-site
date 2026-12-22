@@ -218,3 +218,34 @@ for fichier in ('faq.html', 'en/faq.html', 'telecharger.html', 'en/download.html
 if erreurs:
     print('ARRÊT (partie 3) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
 print('OK (partie 3)')
+
+# ---------------------------------------------------------------- partie 4 (22/12/2026)
+# Bouton du haut « Essai gratuit » (au lieu de « Nous joindre »), et un bouton d'installation sur
+# les pages Tarifs et FAQ, qui n'en avaient aucun. Les pages légales gardent « Nous joindre ».
+erreurs = []
+LEGAL = {'conditions.html', 'confidentialite.html', 'fermeture-compte.html', 'en/terms.html', 'en/privacy.html', 'en/close-account.html'}
+def _bouton(fichiers, avant, apres, mail):
+    n = 0
+    for f in fichiers:
+        if f.replace('\\', '/') in LEGAL: continue
+        s = open(f, encoding='utf-8').read()
+        if s.count(avant) == 0: continue
+        if s.count(avant) != 1: erreurs.append(f'{f} : {s.count(avant)} boutons du haut'); continue
+        s = s.replace(avant, apres)
+        if f'mailto:{mail}' not in s: continue   # aucune autre adresse sur la page : elle garde « Nous joindre »
+        open(f, 'w', encoding='utf-8').write(s); n += 1
+    return n
+nfr = _bouton(FR, '<a class="btn" href="mailto:soutien@cliniqpromobile.ca">Nous joindre</a>', '<a class="btn" href="index.html#telecharger">Essai gratuit</a>', 'soutien@cliniqpromobile.ca')
+nen = _bouton(EN, '<a class="btn" href="mailto:support@cliniqpromobile.ca">Contact us</a>', '<a class="btn" href="index.html#telecharger">Free trial</a>', 'support@cliniqpromobile.ca')
+if nfr < 55 or nen < 55: erreurs.append(f'boutons du haut : {nfr} FR, {nen} EN (55 au moins attendus)')
+P = '<p style="margin:20px 0 24px"><a class="btn" style="font-size:18px;padding:15px 26px" href="index.html#telecharger">%s</a></p>\n'
+for f, ancre, texte in (('tarifs.html', '<p class="note">Les taxes s\'ajoutent selon votre province.', 'Essayer gratuitement 14 jours'),
+                        ('en/pricing.html', '<p class="note">Sales tax is added based on your province', 'Try it free for 14 days'),
+                        ('faq.html', '<ul class="sujets">', 'Essayer gratuitement 14 jours'),
+                        ('en/faq.html', '<ul class="sujets">', 'Try it free for 14 days')):
+    s = open(f, encoding='utf-8').read()
+    if s.count(ancre) != 1: erreurs.append(f'{f} : repère du bouton trouvé {s.count(ancre)} fois'); continue
+    open(f, 'w', encoding='utf-8').write(s.replace(ancre, P % texte + ancre))
+if erreurs:
+    print('ARRÊT (partie 4) — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+print(f'OK (partie 4) : {nfr} FR, {nen} EN')
