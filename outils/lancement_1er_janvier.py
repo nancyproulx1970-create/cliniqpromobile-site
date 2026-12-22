@@ -367,3 +367,59 @@ if erreurs:
     print('ARRÊT (partie 7) — à vérifier :'); print('\n'.join(erreurs))
     print(REMETTRE); sys.exit(1)
 print('OK (partie 7) : page d\'abonnement, FR et EN (l\'abonnement commence au paiement)')
+
+# ---------------------------------------------------------------- partie 8 (22/12/2026)
+# Textes NOUVEAUX : EN ATTENTE du oui de Nancy (22/12). Trois blocs :
+#   A. guide « Bien démarrer » (repris du commit 3ca4e8d de guide-corrections, plus « Log in » / « Sign up ») ;
+#   B. noms de boutons du site contre l'app 458 (docs/audit/NOMS_DE_BOUTONS_SITE_ET_AIDE_2026-12-22.md
+#      du dépôt de l'app, lignes « sûr », chaque libellé revérifié dans lib/ de la 458) ;
+#   C. trois constats du parcours d'une nouvelle personne (90 jours, comment s'abonner, essai terminé).
+# Tout se fait EN MÉMOIRE : si un seul compte n'est pas exact, rien n'est écrit. La FAQ a deux copies
+# d'une réponse : le texte visible (apostrophes &#x27;) et le JSON-LD (apostrophes droites) ; _faq()
+# vise chacune avec son propre compte.
+erreurs = []
+TEXTES = {}
+def _lire(f):
+    if f not in TEXTES: TEXTES[f] = open(f, encoding='utf-8').read()
+    return TEXTES[f]
+def _r(f, avant, apres, attendu):
+    s = _lire(f); k = s.count(avant)
+    if k != attendu: erreurs.append(f'{f} : {k} au lieu de {attendu} : {avant[:70]}'); return
+    TEXTES[f] = s.replace(avant, apres)
+_LD = re.compile(r'(<script type="application/ld\+json">.*?</script>)', re.S)
+def _faq(f, avant, apres, vis=1, ld=1, apres_vis=None):
+    """Copie JSON-LD : avant -> apres. Copie visible : mêmes textes, apostrophes en &#x27; (ou apres_vis)."""
+    morceaux = _LD.split(_lire(f)); kv = kl = 0
+    av = avant.replace("'", '&#x27;')
+    ap = apres_vis if apres_vis is not None else apres.replace("'", '&#x27;')
+    for i, m in enumerate(morceaux):
+        if i % 2: kl += m.count(avant); morceaux[i] = m.replace(avant, apres)
+        else: kv += m.count(av); morceaux[i] = m.replace(av, ap)
+    if (kv, kl) != (vis, ld): erreurs.append(f'{f} : {kv} visible(s) et {kl} JSON-LD au lieu de {vis} et {ld} : {avant[:60]}'); return
+    TEXTES[f] = ''.join(morceaux)
+NB = '\u00a0'
+
+# A. Guide « Bien démarrer » (commit 3ca4e8d) : la case s'appelle « À domicile » dans l'app 458
+#    (reglage_lieu_pratique.dart), les étapes 1 et 2 d'abord. En anglais, l'onglet et le bouton de
+#    connexion s'appellent « Log in » et l'onglet d'inscription « Sign up » (corrections_traductions.dart,
+#    clés fswhrumt, mu4eia08, kf94x9wb de connexion_v2).
+_r('bien-demarrer.html', 'Vous pouvez toujours toucher « Plus tard / Suivant » et y revenir.',
+   "Faites d'abord les étapes 1 et 2. Aux étapes 3 à 6, vous pouvez toucher « Plus tard / Suivant » et y revenir.", 1)
+_r('bien-demarrer.html', 'Cochez « Chez le patient »', 'Cochez « À domicile »', 2)
+_r('en/getting-started.html', 'You can always tap "Later / Next" and come back to it.',
+   'Complete steps 1 and 2 first. At steps 3 to 6, you can tap "Later / Next" and come back to it.', 1)
+_r('en/getting-started.html', 'Check "At the patient\'s home"', 'Check "At home"', 2)
+_r('en/getting-started.html', 'on the "Registration" tab,', 'on the "Sign up" tab,', 1)
+_r('en/getting-started.html', 'go back to the app and tap "Login".', 'go back to the app and tap "Log in".', 1)
+
+# (fin de la partie 8 : vérification du JSON-LD et écriture)
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 8 ({e})')
+if erreurs:
+    print('ARRÊT (partie 8) — rien n\'a été écrit par la partie 8 ; à vérifier :'); print('\n'.join(erreurs))
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 8) : {len(TEXTES)} pages (guide, noms de boutons, parcours d\'une nouvelle personne) — EN ATTENTE du oui de Nancy')
