@@ -27,15 +27,15 @@ EN = [f for f in glob.glob('en/*.html')]
 
 # 1. Bloc d'appel à l'action au bas des pages
 remplacer(FR, "<h2>Lancement le 1er janvier 2027</h2><p>Voyez l'application écran par écran, puis réservez votre place&nbsp;: nous vous écrirons dès l'ouverture.</p>",
-          "<h2>Essayez CliniQ Pro gratuitement</h2><p>Voyez l'application écran par écran, puis installez-la&nbsp;: 14 jours d'essai gratuit, sans carte de crédit.</p>", 55)
+          "<h2>Essayez CliniQ Pro gratuitement</h2><p>Voyez l'application écran par écran, puis installez-la&nbsp;: 14 jours d'essai gratuit, sans carte de crédit.</p>", 56)
 remplacer(FR, '<a class="btn" href="inscription.html" style="background:#FFFFFF;color:#15302F">Réservez votre place</a>',
-          '<a class="btn" href="index.html#telecharger" style="background:#FFFFFF;color:#15302F">Installer l\'application</a>', 55)
-remplacer(FR, '<p style="font-weight:700">Inscrivez-vous avant le 1er janvier&nbsp;: essai gratuit de 14 jours + 10&nbsp;$ de rabais sur votre premier paiement.</p>', '', 55)
+          '<a class="btn" href="index.html#telecharger" style="background:#FFFFFF;color:#15302F">Installer l\'application</a>', 56)
+remplacer(FR, '<p style="font-weight:700">Inscrivez-vous avant le 1er janvier&nbsp;: essai gratuit de 14 jours + 10&nbsp;$ de rabais sur votre premier paiement.</p>', '', 56)
 remplacer(EN, "<h2>Launching January 1, 2027</h2><p>See the app screen by screen, then reserve your spot: we'll write to you as soon as it opens.</p>",
-          "<h2>Try CliniQ Pro for free</h2><p>See the app screen by screen, then install it: 14-day free trial, no credit card.</p>", 56)
+          "<h2>Try CliniQ Pro for free</h2><p>See the app screen by screen, then install it: 14-day free trial, no credit card.</p>", 57)
 remplacer(EN, '<a class="btn" href="sign-up.html" style="background:#FFFFFF;color:#15302F">Reserve your spot</a>',
-          '<a class="btn" href="index.html#telecharger" style="background:#FFFFFF;color:#15302F">Install the app</a>', 56)
-remplacer(EN, '<p style="font-weight:700">Sign up before January 1: 14-day free trial + $10 off your first payment.</p>', '', 56)
+          '<a class="btn" href="index.html#telecharger" style="background:#FFFFFF;color:#15302F">Install the app</a>', 57)
+remplacer(EN, '<p style="font-weight:700">Sign up before January 1: 14-day free trial + $10 off your first payment.</p>', '', 57)
 
 # 2. Descriptions (moteurs de recherche)
 remplacer(FR, 'Essai gratuit de 14 jours + 10 $ de rabais en vous inscrivant avant le 1er janvier.', 'Essai gratuit de 14 jours, sans carte de crédit.')
