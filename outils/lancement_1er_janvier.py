@@ -776,7 +776,7 @@ _faq('logiciel-soins-podologiques.html', 'vos dossiers restent consultables et e
 _faq('en/foot-care.html', 'your records stay viewable and exportable.', 'your records stay viewable and exportable for 90 days.')
 
 # A. Case postale et conditions d'utilisation du 1er janvier 2027 (FR et EN). Textes EN ATTENTE du oui de Nancy (22/12),
-#    repris MOT POUR MOT du bloc de docs/lancement/PARTIE10_ADRESSE_ET_CONDITIONS.md (dépôt de l'app, main 37094186 ;
+#    repris MOT POUR MOT du bloc de docs/lancement/PARTIE10_ADRESSE_ET_CONDITIONS.md (dépôt de l'app, de0a82eb, avec les 8 corrections de l'audit ;
 #    textes identiques à la version v7-2027-01-01 de textes_legaux, sauf les liens HTML). Seule différence avec le
 #    bloc : _p10 et _p10_motif travaillent dans TEXTES (la même mémoire que B et C), pour que la partie 10 entière
 #    soit tout-ou-rien. Le dépôt du site est PUBLIC : l'ancien préambule est visé par un MOTIF, jamais en clair.
@@ -803,24 +803,24 @@ _p10(F, '<p><em>Dernière mise à jour : 26 novembre 2026</em></p>',
      '<h2 id="ce-qui-a-change-2027">Ce qui a changé le 1er janvier 2027</h2>\n'
      '<ul>\n'
      '<li><p>Préambule : l’adresse de correspondance de CliniQ Pro est maintenant une case postale : C. P. 3, succ. Bureau-chef, Varennes (Québec) J3X 1P9.</p></li>\n'
-     '<li><p>Article 6.1 : il décrit les deux façons de payer l’abonnement (sur le site, par Stripe ; sur iPhone et iPad, dans l’application, par l’App Store), avec, pour chacune, le prix, l’arrêt et le remboursement.</p></li>\n'
+     '<li><p>Article 6.1 : il décrit les deux façons de payer l’abonnement (sur le site, par Stripe ; sur iPhone et iPad, dans l’application, par l’App Store), avec, pour chacune, le prix, l’avis de renouvellement, l’arrêt et le remboursement.</p></li>\n'
      '<li><p>Article 14.3 : il donne le nom du bouton de l’application, « Supprimer mon compte ».</p></li>\n'
      '</ul>\n'
-     '<p>Rien ne change pour un abonnement payé sur le site. Le reste des conditions est inchangé.</p>')
+     '<p>Pour un abonnement payé sur le site, le prix et vos droits ne changent pas. Le reste des conditions est inchangé.</p>')
 _p10_motif(F, r'dont le siège social est situé au \d+, rue de la \w+, Varennes \(Québec\), J3X ?\d[A-Z]\d représentée',
      'dont le siège social est situé à Varennes (Québec) et dont l’adresse de correspondance est C. P. 3, succ. Bureau-chef, Varennes (Québec) J3X 1P9, représentée')
 _p10(F, '<p><strong>Prix.</strong> 44,95 $ par mois ou 449,50 $ par année, en dollars canadiens. Les taxes s’ajoutent selon votre province.</p>',
      '<p><strong>Prix.</strong> Sur le site : 44,95 $ par mois ou 449,50 $ par année, en dollars canadiens ; les taxes s’ajoutent selon votre province. Dans l’application sur iPhone et iPad, par l’App Store : 49,99 $ par mois ou 499,99 $ par année, en dollars canadiens ; le prix affiché par l’App Store au moment de l’achat fait foi, et les taxes applicables sont perçues par Apple.</p>')
 _p10(F, '<p><strong>Paiement.</strong> L’abonnement se paie d’avance. Le paiement est traité par le fournisseur Stripe.</p>',
-     '<p><strong>Paiement.</strong> L’abonnement se paie d’avance, de l’une de deux façons : sur le site de CliniQ Pro, par carte, le paiement étant alors traité par le fournisseur Stripe ; ou, sur iPhone et iPad, dans l’application, par l’App Store lorsque l’abonnement y est offert, le paiement étant alors encaissé par Apple selon les conditions de l’App Store.</p>')
+     '<p><strong>Paiement.</strong> L’abonnement se paie d’avance, de l’une des deux façons suivantes : sur le site de CliniQ Pro, par carte, le paiement étant alors traité par le fournisseur Stripe ; ou, sur iPhone et iPad, dans l’application, par l’App Store lorsque l’abonnement y est offert, le paiement étant alors encaissé par Apple selon les conditions de l’App Store.</p>')
 _p10(F, '<p>Nous vous envoyons un avis de renouvellement trente (30) jours avant la date automatique de renouvellement d’un abonnement annuel.</p>',
      '<p>Pour un abonnement annuel payé sur le site, nous vous envoyons un avis de renouvellement par courriel au moins trente (30) jours avant la date du renouvellement automatique. Pour un abonnement payé par l’App Store, la date du renouvellement est indiquée dans Réglages → votre nom → Abonnements, sur votre iPhone ou iPad.</p>')
 _p10(F, '<p><strong>Arrêt.</strong> Vous pouvez arrêter votre abonnement à tout moment via la Plateforme «' + NBSP + 'gérer mon abonnement' + NBSP + '». Vous gardez l’accès à la Plateforme uniquement jusqu’à la fin de la période payée.</p>',
-     '<p><strong>Arrêt.</strong> Vous pouvez arrêter votre abonnement à tout moment, là où vous l’avez payé : sur le site, par le lien « <a href="' + PORTAIL + '" rel="nofollow">Gérer mon abonnement</a> » de la page <a href="abonnement.html">Abonnement</a> (portail de paiement Stripe) ; par l’App Store, dans Réglages → votre nom → Abonnements, sur votre iPhone ou iPad. Vous gardez l’accès à la Plateforme uniquement jusqu’à la fin de la période payée.</p>')
+     '<p><strong>Arrêt.</strong> Vous pouvez arrêter votre abonnement à tout moment, là où vous l’avez payé : sur le site, par le lien « <a href="' + PORTAIL + '" rel="nofollow">Gérer mon abonnement</a> » de la page « <a href="abonnement.html">S’abonner</a> » du site (portail de paiement Stripe) ; par l’App Store, dans Réglages → votre nom → Abonnements, sur votre iPhone ou iPad, au moins 24 heures avant le renouvellement. Vous gardez l’accès à la Plateforme uniquement jusqu’à la fin de la période payée.</p>')
 _p10(F, '<p>Toute période mensuelle ou annuelle commencée n’est pas remboursée, sauf si une loi s’applique à l’Utilisateur et lui donne ce droit.</p>',
      '<p>Toute période mensuelle ou annuelle commencée n’est pas remboursée, sauf si une loi s’applique à l’Utilisateur et lui donne ce droit. Un abonnement payé par l’App Store ne peut être remboursé que par Apple, selon ses propres règles ; CliniQ Pro ne peut pas effectuer ce remboursement.</p>')
 _p10(F, '<p>Vous pouvez demander la fermeture de votre compte directement sur la Plateforme.</p>',
-     '<p>Vous pouvez demander la fermeture de votre compte directement sur la Plateforme, par le bouton « Supprimer mon compte » (Paramètres › Confidentialité et règles).</p>')
+     '<p>Vous pouvez demander la fermeture de votre compte directement sur la Plateforme, par le bouton « Supprimer mon compte » (Paramètres → Confidentialité et règles).</p>')
 _p10(F, ', ou par la page « Fermer mon compte » sur la Plateforme.</p>',
      ', ou par le bouton « Supprimer mon compte » de la Plateforme. La page « <a href="fermeture-compte.html">Fermer mon compte</a> » du site www.cliniqpromobile.ca explique la marche à suivre.</p>')
 
@@ -831,24 +831,24 @@ _p10(F, '<p><em>Last updated: November 26, 2026</em></p>',
      '<h2 id="what-changed-2027">What changed on January 1, 2027</h2>\n'
      '<ul>\n'
      '<li><p>Preamble: CliniQ Pro’s mailing address is now a post office box: PO Box 3, Stn Main, Varennes, Quebec J3X 1P9.</p></li>\n'
-     '<li><p>Article 6.1: it describes the two ways to pay for the subscription (on the website, through Stripe; on iPhone and iPad, in the app, through the App Store), with the price, stopping and refunds for each.</p></li>\n'
+     '<li><p>Article 6.1: it describes the two ways to pay for the subscription (on the website, through Stripe; on iPhone and iPad, in the app, through the App Store), with the price, renewal notice, stopping and refunds for each.</p></li>\n'
      '<li><p>Article 14.3: it gives the name of the app’s button, “Delete my account”.</p></li>\n'
      '</ul>\n'
-     '<p>Nothing changes for a subscription paid on the website. The rest of these terms is unchanged.</p>')
+     '<p>For a subscription paid on the website, the price and your rights do not change. All other terms are unchanged.</p>')
 _p10_motif(F, r'with its head office at \d+, rue de la \w+, Varennes \(Québec\), J3X ?\d[A-Z]\d, represented',
      'with its head office in Varennes (Québec) and its mailing address at PO Box 3, Stn Main, Varennes, Quebec J3X 1P9, represented')
 _p10(F, '<p><strong>Price.</strong> $44.95 per month or $449.50 per year, in Canadian dollars. Taxes are added according to your province.</p>',
      '<p><strong>Price.</strong> On the website: $44.95 per month or $449.50 per year, in Canadian dollars; taxes are added according to your province. In the app on iPhone and iPad, through the App Store: $49.99 per month or $499.99 per year, in Canadian dollars; the price shown by the App Store at the time of purchase applies, and applicable taxes are collected by Apple.</p>')
 _p10(F, '<p><strong>Payment.</strong> The subscription is paid in advance. Payment is processed by the provider Stripe.</p>',
-     '<p><strong>Payment.</strong> The subscription is paid in advance, in one of two ways: on the CliniQ Pro website, by card, in which case payment is processed by the provider Stripe; or, on iPhone and iPad, in the app, through the App Store where the subscription is offered there, in which case payment is collected by Apple under the App Store terms.</p>')
+     '<p><strong>Payment.</strong> The subscription is paid in advance, in one of the following two ways: on the CliniQ Pro website, by card, in which case payment is processed by the provider Stripe; or, on iPhone and iPad, in the app, through the App Store where the subscription is offered there, in which case payment is collected by Apple under the App Store terms.</p>')
 _p10(F, '<p>We send you a renewal notice thirty (30) days before the automatic renewal date of an annual subscription.</p>',
      '<p>For an annual subscription paid on the website, we send you a renewal notice by email at least thirty (30) days before the automatic renewal date. For a subscription paid through the App Store, the renewal date is shown in Settings → your name → Subscriptions on your iPhone or iPad.</p>')
 _p10(F, '<p><strong>Stopping.</strong> You can stop your subscription at any time on the Platform, under “Manage my subscription”. You keep access to the Platform only until the end of the paid period.</p>',
-     '<p><strong>Stopping.</strong> You can stop your subscription at any time, where you paid for it: on the website, through the “<a href="' + PORTAIL + '" rel="nofollow">Manage my subscription</a>” link on the <a href="subscribe.html">Subscribe</a> page (Stripe payment portal); through the App Store, in Settings → your name → Subscriptions on your iPhone or iPad. You keep access to the Platform only until the end of the paid period.</p>')
+     '<p><strong>Stopping.</strong> You can stop your subscription at any time, where you paid for it: on the website, through the “<a href="' + PORTAIL + '" rel="nofollow">Manage my subscription</a>” link on the website’s “<a href="subscribe.html">Subscribe</a>” page (Stripe payment portal); through the App Store, in Settings → your name → Subscriptions on your iPhone or iPad, at least 24 hours before renewal. You keep access to the Platform only until the end of the paid period.</p>')
 _p10(F, '<p>Any monthly or annual period that has begun is not refunded, unless a law that applies to the User gives them that right.</p>',
      '<p>Any monthly or annual period that has begun is not refunded, unless a law that applies to the User gives them that right. A subscription paid through the App Store can be refunded only by Apple, under its own rules; CliniQ Pro cannot issue that refund.</p>')
 _p10(F, '<p>You can ask to close your account directly on the Platform.</p>',
-     '<p>You can ask to close your account directly on the Platform, with the “Delete my account” button (Settings › Privacy and rules).</p>')
+     '<p>You can ask to close your account directly on the Platform, with the “Delete my account” button (Settings → Privacy and rules).</p>')
 _p10(F, ', or through the “Close my account” page on the Platform.</p>',
      ', or with the “Delete my account” button on the Platform. The “<a href="close-account.html">Close my account</a>” page of the website www.cliniqpromobile.ca explains the steps.</p>')
 
