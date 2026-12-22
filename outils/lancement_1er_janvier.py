@@ -429,11 +429,12 @@ _faq('faq.html', q('Qui répond' + NB + '?'), q('Qui est au téléphone' + NB + 
 _faq('faq.html', 'Touchez ' + q('Un proche'), 'Touchez ' + q('Un représentant'))
 _faq('en/faq.html', '“Who is answering?”', '“Who is on the phone?”')
 _faq('en/faq.html', 'Tap “A family member”', 'Tap “A representative”')
-# B4. Kilomètres : la carte du haut montre « Ce mois-ci » et « Cette année (2027) » (revue_kilometrage.dart).
+# B4. Kilomètres : la carte du haut montre « Ce mois-ci » et « Cette année ({année}) » (revue_kilometrage.dart) ;
+#     pas d'année écrite en dur (audit du 22/12 : « 2027 » serait faux en 2028).
 _faq('faq.html', "La carte du haut montre l'année" + NB + ': vos ' + q("Kilomètres d'affaires depuis le 1er janvier") + '.',
-     'La carte du haut montre ' + q('Ce mois-ci') + ' et ' + q('Cette année (2027)') + '.')
+     'La carte du haut montre ' + q('Ce mois-ci') + ' et ' + q('Cette année') + ", avec l'année en cours entre parenthèses.")
 _faq('en/faq.html', 'The top card shows the year: your “Business kilometres since January 1”.',
-     'The top card shows “This month” and “This year (2027)”.')
+     'The top card shows “This month” and “This year”, with the current year in parentheses.')
 # B5. Journée de déplacements : « Ce trajet compte-t-il pour votre travail ? », « Oui, il compte »,
 #     « Non, l'enlever » (ouvrir_correction_journee_km.dart).
 _faq('faq.html', 'Si un déplacement est ' + q('À préciser') + ', répondez ' + q('Oui, effectué') + ' ou ' + q('Non, aucun déplacement') + '.',
@@ -582,6 +583,13 @@ _faq('en/faq.html', 'To continue, follow the instructions in the “Trial ended�
      "To continue, subscribe on this website's Subscribe page (the link is also in the email you get before your trial ends). On iPhone and iPad, you can also subscribe in the app.",
      apres_vis='To continue, subscribe on this website&#x27;s <a href="subscribe.html">Subscribe</a> page (the link is also in the email you get before your trial ends). On iPhone and iPad, you can also subscribe in the app.')
 
+# C4 (audit du 22/12). Sur iPhone et iPad, la fenêtre s'appelle « Abonnement requis » (fenetres.dart, iOS).
+_faq('faq.html', 'la fenêtre ' + q('Essai terminé') + " s'ouvre.", 'la fenêtre ' + q('Essai terminé') + " s'ouvre (sur iPhone et iPad" + NB + ': ' + q('Abonnement requis') + ').')
+_faq('en/faq.html', 'the “Trial ended” window opens.', 'the “Trial ended” window opens (on iPhone and iPad: “Subscription required”).')
+# B13 bis (audit du 22/12). « Finance » sans guillemets, dans deux phrases (copie visible + JSON-LD).
+_r('en/faq.html', 'go to Finance → ', 'go to Finances → ', 2)
+_r('en/faq.html', 'separately in Finance → ', 'separately in Finances → ', 2)
+
 # (fin de la partie 8 : vérification du JSON-LD et écriture)
 for f, s in TEXTES.items():
     for b in _LD.findall(s):
@@ -593,3 +601,48 @@ if erreurs:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 8) : {len(TEXTES)} pages (guide, noms de boutons, parcours d\'une nouvelle personne) — EN ATTENTE du oui de Nancy')
+
+# ---------------------------------------------------------------- partie 9 (22/12/2026) — EN ATTENTE du oui de Nancy (22/12)
+# Page d'abonnement (parcours d'une nouvelle personne, C #12 et C #15) :
+#  a) une abonnée par l'App Store (etat.source === 'apple') était envoyée au portail Stripe, qui ne connaît pas son
+#     abonnement : elle lit maintenant où le gérer (Réglages d'iOS, comme l'écran d'achat de l'app) ;
+#  b) une ANCIENNE abonnée (période payée, statut autre que l'essai) lisait « Votre essai est terminé ».
+# Tout en mémoire : rien n'est écrit si un seul compte n'est pas exact.
+erreurs = []
+P9 = {
+    'abonnement.html': {
+        'apple': '<div id="msg-actif-apple" class="ok" hidden>Votre abonnement est actif. Il est payé par l&#x27;App Store&nbsp;: pour le gérer ou l&#x27;annuler, sur votre iPhone ou iPad, ouvrez Réglages → votre nom → Abonnements.</div>',
+        'fin': '<p id="msg-fin-abonnement" class="avis" hidden>Votre abonnement est terminé. Vos dossiers sont là&nbsp;: abonnez-vous de nouveau pour continuer à ajouter des rendez-vous, des notes et des reçus. Sans abonnement, ils restent consultables et exportables en lecture seule pendant 90 jours.</p>',
+        'termine_debut': '<p id="msg-termine" class="avis" hidden>Votre essai est terminé.',
+    },
+    'en/subscribe.html': {
+        'apple': '<div id="msg-actif-apple" class="ok" hidden>Your subscription is active. It is paid through the App Store: to manage or cancel it, on your iPhone or iPad, open Settings → your name → Subscriptions.</div>',
+        'fin': '<p id="msg-fin-abonnement" class="avis" hidden>Your subscription has ended. Your records are there: subscribe again to keep adding appointments, notes and receipts. Without a subscription, they stay viewable and exportable in read-only mode for 90 days.</p>',
+        'termine_debut': '<p id="msg-termine" class="avis" hidden>Your trial has ended.',
+    },
+}
+nouveaux = {}
+for f, t in P9.items():
+    s = open(f, encoding='utf-8').read()
+    # a) le bloc Apple, juste après le bloc Stripe (msg-actif) ; le JS choisit lequel montrer.
+    i = s.find('<div id="msg-actif" class="ok" hidden>')
+    j = s.find('</div>', i) + len('</div>') if i >= 0 else -1
+    if s.count('<div id="msg-actif" class="ok" hidden>') != 1 or j < len('</div>'):
+        erreurs.append(f'{f} : bloc msg-actif trouvé {s.count(chr(60) + "div id=" + chr(34) + "msg-actif" + chr(34))} fois'); continue
+    s = s[:j] + '\n' + t['apple'] + s[j:]
+    js_a = "      $('msg-actif').hidden = false;\n"
+    if s.count(js_a) != 1: erreurs.append(f'{f} : affichage de msg-actif trouvé {s.count(js_a)} fois'); continue
+    s = s.replace(js_a, "      $(etat.source === 'apple' ? 'msg-actif-apple' : 'msg-actif').hidden = false;\n")
+    # b) le message de fin d'abonnement, juste avant celui de fin d'essai.
+    if s.count(t['termine_debut']) != 1: erreurs.append(f'{f} : msg-termine trouvé {s.count(t["termine_debut"])} fois'); continue
+    s = s.replace(t['termine_debut'], t['fin'] + '\n' + t['termine_debut'])
+    js_b = "    else { $('msg-termine').hidden = false; }\n"
+    if s.count(js_b) != 1: erreurs.append(f'{f} : affichage de msg-termine trouvé {s.count(js_b)} fois'); continue
+    s = s.replace(js_b, "    else { $(etat && etat.statut !== 'essai' && etat.periode_fin ? 'msg-fin-abonnement' : 'msg-termine').hidden = false; }\n")
+    nouveaux[f] = s
+if erreurs or len(nouveaux) != 2:
+    print('ARRÊT (partie 9) — à vérifier :'); print('\n'.join(erreurs) or 'fichiers manquants')
+    print(REMETTRE); sys.exit(1)
+for f, s in nouveaux.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print("OK (partie 9) : page d'abonnement, FR et EN (abonnée App Store, ancienne abonnée) — EN ATTENTE du oui de Nancy")

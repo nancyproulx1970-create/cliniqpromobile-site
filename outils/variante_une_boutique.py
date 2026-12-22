@@ -19,6 +19,9 @@ ABSENT_URL = r'https://apps\.apple\.com/ca/app/id6832005545' if EN_LIGNE == 'and
 # Chemins toujours avec « / » (sous Windows, glob rend « en\\index.html » : la langue était mal lue).
 fichiers = [x.replace(os.sep, '/') for x in glob.glob('*.html') + glob.glob('en/*.html')] + ['llms.txt', 'js/aide.js']
 erreurs, compte = [], {'bouton_haut': 0, 'carte': 0, 'phrase': 0}
+TEXTES = {}   # audit du 22/12 : tout en mémoire ; rien n'est écrit si une seule vérification échoue
+REMETTRE = ('Rien n\'a été écrit par la variante. Pour revenir aux deux boutiques plus tard : relancer '
+            'lancement_1er_janvier.py sur une copie propre (voir l\'en-tête).')
 
 # Phrases qui nomment les deux boutiques -> la seule en ligne (FR puis EN).
 if EN_LIGNE == 'android':
@@ -43,6 +46,13 @@ if EN_LIGNE == 'android':
          "Sur iPhone et iPad (bientôt), vous pourrez aussi vous abonner dans l'application, par l'App Store,"),
         ("On iPhone and iPad, you can also subscribe in the app, through the App Store,",
          "On iPhone and iPad (coming soon), you'll also be able to subscribe in the app, through the App Store,"),
+        # Audit du 22/12 : la fenêtre iPhone (partie 8, C4) et la note des prix Apple.
+        (" (sur iPhone et iPad\u00a0: «\u00a0Abonnement requis\u00a0»)", ""),
+        (" (on iPhone and iPad: “Subscription required”)", ""),
+        ("Si vous vous abonnez dans l'application sur iPhone ou iPad, par l'App Store, le prix est de",
+         "Bientôt sur iPhone et iPad : si vous vous abonnez dans l'application, par l'App Store, le prix sera de"),
+        ("If you subscribe in the app on iPhone or iPad, through the App Store, the price is",
+         "Coming soon on iPhone and iPad: if you subscribe in the app, through the App Store, the price will be"),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -95,27 +105,29 @@ for f in fichiers:
             compte['phrase'] += n
     if re.search(ABSENT_URL, s2):
         erreurs.append(f'{f} : un lien vers la boutique ABSENTE reste')
-    if s2 != s:
-        open(f, 'w', encoding='utf-8').write(s2)
+    TEXTES[f] = s2
 
 # Ce qui nomme encore les deux plateformes sans lien : à relire à la main (pas une erreur).
 a_relire = []
 for f in fichiers:
-    if os.path.exists(f):
-        for l in open(f, encoding='utf-8').read().splitlines():
+    if f in TEXTES:
+        for l in TEXTES[f].splitlines():
             if re.search(r'Android (et|and) iPhone', l) and len(a_relire) < 12:
                 a_relire.append(f'{f} : {l.strip()[:110]}')
 
 # 22/12 : en Android seul, plus aucune phrase ne doit promettre l'abonnement dans l'app iPhone AUJOURD'HUI.
 if EN_LIGNE == 'android':
     for f in fichiers:
-        if os.path.exists(f):
-            t = open(f, encoding='utf-8').read()
+        if f in TEXTES:
+            t = TEXTES[f]
             if re.search(r'(vous pouvez aussi vous abonner dans l(\'|&#x27;|’)application|you can also subscribe in the app)', t):
                 erreurs.append(f"{f} : une phrase promet encore l'abonnement dans l'app iPhone")
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))
 if erreurs:
-    print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); sys.exit(1)
+    print('ARRÊT — à vérifier :'); print('\n'.join(erreurs)); print(REMETTRE); sys.exit(1)
+for f, t in TEXTES.items():
+    if t != open(f, encoding='utf-8').read():
+        open(f, 'w', encoding='utf-8').write(t)
 print('OK')
