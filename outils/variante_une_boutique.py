@@ -34,6 +34,15 @@ if EN_LIGNE == 'android':
         ("dans Google Play ou dans l&#x27;App Store", "dans Google Play (bientôt dans l&#x27;App Store)"),
         ("dans Google Play ou dans l’App Store", "dans Google Play (bientôt dans l’App Store)"),
         ("on Google Play or the App Store", "on Google Play (App Store coming soon)"),
+        # 22/12 : l'abonnement dans l'app iPhone n'existe pas tant que l'App Store n'est pas en ligne
+        # (partie 8 de la bascule, et la phrase des prix Apple déjà publiée dans tarifs).
+        (" Sur iPhone et iPad, vous pouvez aussi vous abonner dans l'application.", ""),
+        (" Sur iPhone et iPad, vous pouvez aussi vous abonner dans l&#x27;application.", ""),
+        (" On iPhone and iPad, you can also subscribe in the app.", ""),
+        ("Sur iPhone et iPad, vous pouvez aussi vous abonner dans l'application, par l'App Store,",
+         "Sur iPhone et iPad (bientôt), vous pourrez aussi vous abonner dans l'application, par l'App Store,"),
+        ("On iPhone and iPad, you can also subscribe in the app, through the App Store,",
+         "On iPhone and iPad (coming soon), you'll also be able to subscribe in the app, through the App Store,"),
     ]
     CARTE = {('fr', 'iPhone et iPad'): "iPhone et iPad · bientôt sur", ('en', 'iPhone and iPad'): "iPhone and iPad · coming soon on"}
 else:
@@ -97,6 +106,13 @@ for f in fichiers:
             if re.search(r'Android (et|and) iPhone', l) and len(a_relire) < 12:
                 a_relire.append(f'{f} : {l.strip()[:110]}')
 
+# 22/12 : en Android seul, plus aucune phrase ne doit promettre l'abonnement dans l'app iPhone AUJOURD'HUI.
+if EN_LIGNE == 'android':
+    for f in fichiers:
+        if os.path.exists(f):
+            t = open(f, encoding='utf-8').read()
+            if re.search(r'(vous pouvez aussi vous abonner dans l(\'|&#x27;|’)application|you can also subscribe in the app)', t):
+                erreurs.append(f"{f} : une phrase promet encore l'abonnement dans l'app iPhone")
 print('Variante une boutique :', EN_LIGNE, 'en ligne ;', compte)
 if a_relire:
     print('À RELIRE (nomment encore les deux plateformes, sans lien) :'); print('\n'.join(a_relire))
