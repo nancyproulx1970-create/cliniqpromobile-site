@@ -1354,6 +1354,86 @@ print(f'OK (partie 16) : {len(TEXTES)} pages (import des patients : colonnes à 
 # Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
 # par son propre commit (« git revert »), sans toucher aux autres.
 
+# ---------------------------------------------------------------- partie 18 (23/12/2026) — TEXTE LÉGAL : Oui DISTINCT de Nancy
+# Politique de confidentialité (FR, EN), article 8, liste des fournisseurs : on COMPLÈTE la liste ; et l'entrée « Ce qui a
+# changé le 1er janvier 2027 » (partie 6) nomme ces ajouts. Rien d'autre.
+#   OpenAI : + transcription de la boîte vocale (boite-vocale, whisper-1), + préparation des réponses du soutien
+#            (soutien-reponse), + assistant des visiteurs du site (aide-site).
+#   Twilio : + confirmation par texto d'un rendez-vous pris en ligne (reservation), + appels au numéro de soutien (boite-vocale).
+#   Apple  : nouvelle ligne, achat intégré sur iPhone et iPad (apple-achat, App Store Server API).
+# INDÉPENDANTE de la partie 17 (autres pages) : pour la retirer, défaire son commit. La date de la politique (1er janvier 2027,
+# partie 6) ne change pas. À FAIRE AUSSI hors du site : le texte de l'app est en base
+# (textes_legaux) ; voir PARTIE17_TEXTES.md, section B1.
+erreurs = []
+TEXTES = {}
+P6_FR = ("<p>Le site compte maintenant, de façon anonyme, les clics vers Google Play et l'App Store. Pour Google Play, la source "
+         "générale de la visite est aussi transmise à Google, sans nom, courriel ni identifiant. ")
+P6_EN = ("<p>The website now counts clicks to Google Play and the App Store anonymously. For Google Play, the general source of the "
+         "visit is also sent to Google, with no name, email or identifier. ")
+AJOUT18_FR = ("La liste de nos fournisseurs est complétée : OpenAI (transcription de notre boîte vocale, préparation des réponses au "
+              "soutien, assistant des visiteurs du site), Twilio (confirmation par texto d'un rendez-vous pris en ligne, appels à notre "
+              "numéro de soutien) et Apple (achat intégré sur iPhone et iPad). ")
+AJOUT18_EN = ("The list of our providers has been completed: OpenAI (transcribing our voicemail, preparing support replies, the "
+              "assistant for website visitors), Twilio (text-message confirmation of an appointment booked online, calls to our "
+              "support number) and Apple (in-app purchase on iPhone and iPad). ")
+P18 = (
+    # Entrée « Ce qui a changé le 1er janvier 2027 » (partie 6) : son début reste mot pour mot ; elle nomme les ajouts, sinon
+    # « Le reste de la politique est inchangé » serait faux.
+    ('confidentialite.html', P6_FR + "Le reste de la politique est inchangé.</p>",
+     P6_FR + AJOUT18_FR + "Le reste de la politique est inchangé.</p>", 1),
+    ('en/privacy.html', P6_EN + "The rest of this policy is unchanged.</p>",
+     P6_EN + AJOUT18_EN + "The rest of this policy is unchanged.</p>", 1),
+    ('confidentialite.html',
+     "<li><p><strong>OpenAI</strong> : l'assistant de rédaction de notes, la lecture des photos de reçus et d'odomètre, et les réponses de l'Aide.</p></li>",
+     "<li><p><strong>OpenAI</strong> : l'assistant de rédaction de notes, la lecture des photos de reçus et d'odomètre, les réponses "
+     "de l'Aide, la transcription des messages laissés sur notre boîte vocale, la préparation des réponses aux demandes faites au "
+     "soutien, et l'assistant qui répond aux questions des visiteurs de notre site web.</p></li>", 1),
+    ('confidentialite.html',
+     "si vous activez cette fonction (numéro du patient, date et heure du rendez-vous).</p></li>",
+     "si vous activez cette fonction (numéro du patient, date et heure du rendez-vous) ; la confirmation par texto d'un "
+     "rendez-vous pris en ligne, lorsque la personne choisit le texto ; et les appels à notre numéro de soutien (numéro de la "
+     "personne qui appelle et message laissé sur notre boîte vocale).</p></li>", 1),
+    ('confidentialite.html',
+     "CliniQ Pro n’a pas accès et ne conserve pas les données complètes de votre carte de paiement.</p></li>",
+     "CliniQ Pro n’a pas accès et ne conserve pas les données complètes de votre carte de paiement.</p></li>\n"
+     "<li><p><strong>Apple</strong> : pour traiter les paiements des abonnements achetés dans l’Application sur iPhone ou iPad "
+     "(achat intégré de l’App Store). Le paiement se fait directement chez Apple ; CliniQ Pro vérifie l’achat auprès d’Apple et "
+     "n’a pas accès aux données de votre carte de paiement.</p></li>", 1),
+    ('en/privacy.html',
+     "<li><p>OpenAI: the note-writing assistant, reading photos of receipts and odometers, and the answers in Help.</p></li>",
+     "<li><p>OpenAI: the note-writing assistant, reading photos of receipts and odometers, the answers in Help, transcribing the "
+     "messages left on our voicemail, preparing replies to requests sent to support, and the assistant that answers visitors' "
+     "questions on our website.</p></li>", 1),
+    ('en/privacy.html',
+     "if you turn this feature on (patient’s number, appointment date and time).</p></li>",
+     "if you turn this feature on (patient’s number, appointment date and time); the text-message confirmation of an appointment "
+     "booked online, when the person chooses text messages; and calls to our support number (caller’s number and the message "
+     "left on our voicemail).</p></li>", 1),
+    ('en/privacy.html',
+     "CliniQ Pro does not have access to, and does not keep, the full data of your payment card.</p></li>",
+     "CliniQ Pro does not have access to, and does not keep, the full data of your payment card.</p></li>\n"
+     "<li><p>Apple: processing payments for subscriptions bought in the Application on iPhone or iPad (App Store in-app "
+     "purchase). Payment is made directly with Apple; CliniQ Pro checks the purchase with Apple and does not have access to your "
+     "payment card data.</p></li>", 1),
+)
+for f, avant, apres, k in P18:
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : phrase de la partie 18 déjà présente (partie 18 déjà faite ?) : {apres[:60]}')
+    _r(f, avant, apres, k)
+for f, ancre, n in (('confidentialite.html', 'id="hébergement-des-données', 12), ('en/privacy.html', 'id="hosting"', 12)):  # 11 + Apple
+    s = TEXTES.get(f, '')
+    i = s.find('<ul>', s.find(ancre))
+    if s[i:s.find('</ul>', i)].count('<li>') != n: erreurs.append(f'{f} : {s[i:s.find("</ul>", i)].count("<li>")} fournisseurs au lieu de {n}')
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 18 ({e})')
+if erreurs or len(TEXTES) != 2:
+    print("ARRÊT (partie 18) — rien n'a été écrit par la partie 18 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 2')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 18) : {len(TEXTES)} pages (politique de confidentialité, article 8 : OpenAI et Twilio complétés, Apple ajoutée ; entrée du 1er janvier 2027 complétée), FR et EN — TEXTE LÉGAL, Oui DISTINCT de Nancy')
+
 # ================================================================ emplacement de la partie 19 (optionnelle, Oui à part)
 # Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
 # par son propre commit (« git revert »), sans toucher aux autres.
