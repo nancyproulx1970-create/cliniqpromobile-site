@@ -1679,3 +1679,42 @@ print(f'OK (partie 18) : {len(TEXTES)} pages (politique de confidentialité, art
 # ================================================================ emplacement de la partie 19 (optionnelle, Oui à part)
 # Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
 # par son propre commit (« git revert »), sans toucher aux autres.
+
+# ---------------------------------------------------------------- partie 19 (23/12/2026) — OPTIONNELLE, Oui de Nancy à part
+# Page de réservation en ligne (rdv/index.html, une seule page, FR et EN dans le même gabarit JavaScript : objets de textes,
+# l. 95 en anglais et l. 109 en français sur a2f84d8 ; les parties 1 à 18 n'y touchent pas). Après « Confirmer », la page
+# disait « Rendez-vous inscrit à l'agenda » et promettait un rappel. Or le serveur peut garder la demande « en attente »
+# (aucun rendez-vous créé, la professionnelle rappelle : functions/reservation/index.ts, LOT 415), avec la MÊME réponse au
+# visiteur (Loi 25 : rien ne trahit le dossier) ; et le rappel de la veille ne part que si les rappels sont activés.
+# Les textes changent ; le code de la page, non. Chaînes JavaScript entre apostrophes droites : les textes français
+# gardent l'apostrophe typographique (’), comme le reste du gabarit.
+erreurs = []
+TEXTES = {}
+P19 = (
+    ('rdv/index.html', "fini:'Your appointment is booked'", "fini:'Your appointment request is sent'", 1),
+    ('rdv/index.html', "rapTexto:'You will get a text reminder at {t} the day before the appointment.'",
+     "rapTexto:'Once the appointment is in the calendar, and if reminders are turned on, you will get a text reminder at {t} the day before.'", 1),
+    ('rdv/index.html', "rapCou:'You will get an email reminder the day before the appointment.'",
+     "rapCou:'Once the appointment is in the calendar, and if reminders are turned on, you will get an email reminder the day before.'", 1),
+    ('rdv/index.html', "recu:'A confirmation was sent to '", "recu:'An acknowledgement is being sent to '", 1),
+    ('rdv/index.html', "fini:'Rendez-vous inscrit à l’agenda'", "fini:'Demande de rendez-vous envoyée'", 1),
+    ('rdv/index.html', "rapTexto:'Vous recevrez un rappel par texto au {t} la veille du rendez-vous.'",
+     "rapTexto:'Une fois le rendez-vous à l’agenda, et si les rappels sont activés, vous recevrez un rappel par texto au {t} la veille.'", 1),
+    ('rdv/index.html', "rapCou:'Vous recevrez un rappel par courriel la veille du rendez-vous.'",
+     "rapCou:'Une fois le rendez-vous à l’agenda, et si les rappels sont activés, vous recevrez un rappel par courriel la veille.'", 1),
+    ('rdv/index.html', "recu:'Une confirmation a été envoyée à '", "recu:'Un accusé de réception est envoyé à '", 1),
+)
+for f, avant, apres, k in P19:
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : texte de la partie 19 déjà présent (partie 19 déjà faite ?) : {apres[:60]}')
+    _r(f, avant, apres, k)
+s = TEXTES.get('rdv/index.html', '')
+for a in ("Your appointment is booked", "Rendez-vous inscrit à l’agenda", "A confirmation was sent to", "Une confirmation a été envoyée à"):
+    if a in s: erreurs.append(f'rdv/index.html : encore présent après la partie 19 : {a}')
+if s.count("{t} la veille.'") != 1 or s.count("{t} the day before.'") != 1:
+    erreurs.append("rdv/index.html : le numéro {t} du rappel par texto doit rester, une fois par langue")
+if erreurs or len(TEXTES) != 1:
+    print("ARRÊT (partie 19) — rien n'a été écrit par la partie 19 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} page au lieu de 1')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 19) : {len(TEXTES)} page (réservation en ligne : demande envoyée, rappel seulement une fois à l\'agenda et si activé, accusé de réception), FR et EN — OPTIONNELLE, Oui de Nancy à part')
