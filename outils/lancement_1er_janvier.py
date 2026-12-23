@@ -1263,3 +1263,81 @@ if erreurs or len(TEXTES) != 5:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 15) : {len(TEXTES)} pages (Jane sans la fausse promesse ; FAQ réseau : reçu papier, désinstallation, note au dossier ; « a note in the record »), FR et EN, JSON-LD compris — DERNIÈRE retouche du texte')
+
+# ---------------------------------------------------------------- partie 16 (23/12/2026) — import des patients
+# Demandée par l'intermédiaire le 23/12, avec la retouche du serveur IMPORT_D2_D6 et l'aide 106 (un seul Oui de Nancy pour
+# le tout). Exception au gel du texte : fausses promesses. 1. Guide « Bien démarrer » (FR, EN) : « le nom des colonnes n'a
+# pas d'importance » est faux (colonnes non reconnues, mauvais choix possibles : revue du 23/12, D5 et D6). 2. FAQ, entrée
+# « Comment importer… » (visible + JSON-LD, FR et EN) : le texte de l'aide 106 après la retouche, en une phrase par geste.
+# 3. Page « Passer à CliniQ Pro : importer » (FR, EN) : l'import ne s'annule que juste après, sur l'écran de fin.
+# Compte exact, tout en mémoire, tout-ou-rien.
+erreurs = []
+TEXTES = {}
+_E = ' '
+def _g(t): return '«' + _E + t + _E + '»'
+FAQ16_FR_AVANT = ("Menu ☰ → " + _g('Paramètres') + " → " + _g('Importer mes patients') + ". Dans votre ancien logiciel, exportez la liste "
+    "de vos patients en fichier Excel (.xlsx) ou CSV. Choisissez le fichier" + _E + ": l'app reconnaît les colonnes (prénom, nom, date de "
+    "naissance, téléphone, courriel, adresse) et vous pouvez les corriger. Touchez " + _g('Vérifier mon fichier') + _E + ": rien n'est "
+    "ajouté, vous voyez combien de patients seront ajoutés, lesquels sont déjà dans CliniQ Pro (ignorés) et les lignes à regarder. Touchez "
+    "ensuite " + _g('Importer') + ". Les informations sont copiées telles quelles" + _E + "; vous corrigez une fiche au besoin depuis son "
+    "dossier. Trompé de fichier" + _E + "? " + _g('Annuler cet import') + " retire les patients ajoutés qui n'ont encore ni rendez-vous, "
+    "ni note, ni facture (ils sont archivés, jamais effacés).")
+FAQ16_FR = ("Menu ☰ → " + _g('Paramètres') + " → " + _g('Importer mes patients') + ". Dans votre ancien logiciel, exportez la liste de "
+    "vos patients en fichier Excel (.xlsx) ou CSV, avec les titres des colonnes sur la première ligne. Choisissez le fichier, puis touchez "
+    + _g('Modifier les colonnes') + " et vérifiez chaque colonne choisie, surtout le téléphone et le numéro civique. Touchez "
+    + _g('Vérifier mon fichier') + _E + ": rien n'est encore ajouté. Vérifiez que le nombre de patients affiché correspond à votre liste, "
+    "puis touchez " + _g('Importer') + ". Un patient déjà dans CliniQ Pro n'est jamais recréé. Trompé de fichier" + _E + "? Tout de suite "
+    "après l'import, avant de toucher " + _g('Terminé') + ", touchez " + _g('Je me suis trompé de fichier' + _E + ': annuler cet import')
+    + _E + ": les patients ajoutés qui n'ont encore ni rendez-vous, ni note, ni facture sont archivés, jamais effacés.")
+FAQ16_EN_AVANT = ("☰ menu → “Settings” → “Import my patients”. In your old software, export your patient list as an Excel (.xlsx) or CSV "
+    "file. Choose the file: the app recognizes the columns (first name, last name, date of birth, phone, email, address) and you can correct "
+    "them. Tap “Check my file”: nothing is added, you see how many patients will be added, which ones are already in CliniQ Pro (skipped) "
+    "and the lines to look at. Then tap “Import”. The information is copied as is; you correct a patient's details if needed from their "
+    "record. Wrong file? “Cancel this import” removes the added patients who do not yet have an appointment, a note or an invoice (they "
+    "are archived, never erased).")
+FAQ16_EN = ("☰ menu → “Settings” → “Import my patients”. In your old software, export your patient list as an Excel (.xlsx) or CSV file, "
+    "with the column titles on the first row. Choose the file, then tap “Change the columns” and check each column picked, especially "
+    "the phone and the street number. Tap “Check my file”: nothing is added yet. Check that the number of patients shown matches your "
+    "list, then tap “Import”. A patient already in CliniQ Pro is never created again. Wrong file? Right after the import, before tapping "
+    "“Done”, tap “Wrong file: cancel this import”: the added patients who do not yet have an appointment, a note or an invoice are "
+    "archived, never erased.")
+for f, avant, apres in (('faq.html', FAQ16_FR_AVANT, FAQ16_FR), ('en/faq.html', FAQ16_EN_AVANT, FAQ16_EN)):
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : texte de la partie 16 déjà présent : {apres[:60]}')
+    _faq(f, avant, apres)
+P16 = (
+    ('bien-demarrer.html',
+     "(le nom des colonnes n'a pas d'importance, l'application vérifie tout avant d'importer)",
+     "(l'application reconnaît les colonnes courantes, mais vérifiez celles qu'elle a choisies, surtout le téléphone et le numéro civique)", 1),
+    ('en/getting-started.html',
+     "(column names don't matter, the app checks everything before importing)",
+     "(the app recognizes common column names, but check the ones it picked, especially the phone and the street number)", 1),
+    ('passer-a-cliniq-pro-importer-patients.html', "et l'import peut être annulé.", "et l'import peut être annulé juste après.", 1),
+    ('passer-a-cliniq-pro-importer-patients.html',
+     "vous pouvez annuler l'import&nbsp;: les fiches sont alors archivées, jamais effacées.",
+     "vous pouvez annuler l'import juste après, sur l'écran de fin&nbsp;: les fiches ajoutées sont alors archivées, jamais effacées.", 1),
+    ('passer-a-cliniq-pro-importer-patients.html',
+     "Oui. Les fiches importées sont alors archivées, jamais effacées.",
+     "Oui, juste après l'import, sur l'écran de fin. Les fiches ajoutées sont alors archivées, jamais effacées.", 2),
+    ('en/switch-to-cliniq-pro-import-patients.html', "and the import can be undone.", "and the import can be undone right after.", 1),
+    ('en/switch-to-cliniq-pro-import-patients.html',
+     "and you can undo the import: the records are then archived, never deleted.",
+     "and you can undo the import right after, on the final screen: the added records are then archived, never deleted.", 1),
+    ('en/switch-to-cliniq-pro-import-patients.html',
+     "Yes. The imported records are then archived, never deleted.",
+     "Yes, right after the import, on the final screen. The added records are then archived, never deleted.", 2),
+)
+for f, avant, apres, k in P16:
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : phrase de la partie 16 déjà présente : {apres[:60]}')
+    _r(f, avant, apres, k)
+for f, s in TEXTES.items():
+    for a in ("n'a pas d'importance", "don't matter", "Annuler cet import" + _E + "» retire", "“Cancel this import” removes"):
+        if a in s: erreurs.append(f'{f} : encore présent après la partie 16 : {a}')
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 16 ({e})')
+if erreurs or len(TEXTES) != 6:
+    print("ARRÊT (partie 16) — rien n'a été écrit par la partie 16 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 6')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 16) : {len(TEXTES)} pages (import des patients : colonnes à vérifier, FAQ de l\'import, annulation juste après), FR et EN, JSON-LD compris')
