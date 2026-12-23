@@ -1395,7 +1395,7 @@ P18 = (
      "si vous activez cette fonction (numéro du patient, date et heure du rendez-vous) ; la confirmation par texto d'un "
      "rendez-vous pris en ligne, lorsque la personne choisit le texto ; les appels à notre numéro de soutien (numéro de la "
      "personne qui appelle et message laissé sur notre boîte vocale) ; et le texto qui avertit notre responsable qu'un permis "
-     "d'exercice doit être vérifié pour un échange de PTI (nom, numéro de permis, ville et province de l'infirmière ou de "
+     "d'exercice doit être vérifié pour un échange de PTI (nom ou courriel, numéro de permis, ville et province de l'infirmière ou de "
      "l'infirmier).</p></li>", 1),
     ('confidentialite.html',
      "CliniQ Pro n’a pas accès et ne conserve pas les données complètes de votre carte de paiement.</p></li>",
@@ -1403,6 +1403,8 @@ P18 = (
      "<li><p><strong>Apple</strong> : pour traiter les paiements des abonnements achetés dans l’Application sur iPhone ou iPad "
      "(achat intégré de l’App Store). Le paiement se fait directement chez Apple ; CliniQ Pro vérifie l’achat auprès d’Apple et "
      "n’a pas accès aux données de votre carte de paiement.</p></li>", 1),
+    # 24/12 : typographie déjà fausse sur le site, corrigée ici (« Twilio: » -> « Twilio : », comme les autres fournisseurs et l'app).
+    ('confidentialite.html', "<li><p><strong>Twilio</strong>: l'envoi des rappels", "<li><p><strong>Twilio</strong> : l'envoi des rappels", 1),
     ('en/privacy.html',
      "<li><p>OpenAI: the note-writing assistant, reading photos of receipts and odometers, and the answers in Help.</p></li>",
      "<li><p>OpenAI: the note-writing assistant, reading photos of receipts and odometers, the answers in Help, transcribing the "
@@ -1413,7 +1415,7 @@ P18 = (
      "if you turn this feature on (patient’s number, appointment date and time); the text-message confirmation of an appointment "
      "booked online, when the person chooses text messages; calls to our support number (caller’s number and the message "
      "left on our voicemail); and the text message that alerts our privacy officer when a practice licence must be checked for a "
-     "PTI exchange (name, licence number, city and province of the nurse).</p></li>", 1),
+     "PTI exchange (name or email, licence number, city and province of the nurse).</p></li>", 1),
     ('en/privacy.html',
      "CliniQ Pro does not have access to, and does not keep, the full data of your payment card.</p></li>",
      "CliniQ Pro does not have access to, and does not keep, the full data of your payment card.</p></li>\n"
