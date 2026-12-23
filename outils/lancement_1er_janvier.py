@@ -1032,3 +1032,141 @@ if erreurs or len(TEXTES) != 1:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 13) : {len(TEXTES)} page (adresse de soutien en anglais : support@, en/account-confirmed.html)')
+
+# ---------------------------------------------------------------- partie 14 (22/12/2026) — décision de l'intermédiaire (22/12)
+# Réseau : photo ou reçu SEULEMENT. Une NOTE écrite sans réseau n'est plus promise comme gardée ni envoyée toute seule
+# (c'est faux pour la note au dossier : sans réseau, rien n'est enregistré, aide 45 et 251). Ce qui attend bien et part
+# au retour du réseau, et que le site garde : « une photo de soin ou un reçu de dépense » / “a care photo or an expense
+# receipt”. Relevé du 22/12 sur toute la copie basculée (parties 1 à 13), FR et EN, texte visible ET JSON-LD, llms.txt.
+# « Consulter » sans réseau (rendez-vous, notes et photos déjà consultés restent visibles) n'est pas une promesse
+# d'envoi : gardé. Le texte de Companyon (« Notes cliniques hors ligne, selon sa page… ») décrit un concurrent : gardé.
+# Chaque phrase : compte exact (visible + JSON-LD quand la phrase est aux deux endroits). Tout en mémoire : si un seul
+# compte n'est pas exact, ou si le contrôle final trouve encore une promesse sur une note, rien n'est écrit.
+import html as _html
+erreurs = []
+TEXTES = {}
+P14 = (
+    # Accueil FR : liste des fonctions (JSON-LD featureList), liste visible, FAQ « Faut-il Internet ? » (JSON-LD + visible)
+    ('index.html',
+     "et les notes, photos de soins et reçus sont gardés sur le téléphone puis envoyés au retour du signal (les autres fonctions demandent Internet)",
+     "et une photo de soin ou un reçu de dépense est gardé sur le téléphone puis envoyé au retour du signal (les autres fonctions demandent Internet)", 1),
+    ('index.html',
+     "✓ Sans réseau, vous continuez : notes, photos et reçus gardés sur le téléphone, puis envoyés au retour du signal</li>",
+     "✓ Sans réseau : une photo de soin ou un reçu de dépense est gardé sur le téléphone, puis envoyé au retour du signal</li>", 1),
+    ('index.html',
+     "et une note, une photo de soin ou un reçu de dépense est gardé sur le téléphone, puis part tout seul au retour du réseau.",
+     "et une photo de soin ou un reçu de dépense est gardé sur le téléphone, puis part tout seul au retour du réseau.", 2),
+    # Accueil EN
+    ('en/index.html',
+     "and notes, care photos and receipts are kept on the phone then sent when the signal returns (other features need Internet)",
+     "and a care photo or an expense receipt is kept on the phone then sent when the signal returns (other features need Internet)", 1),
+    ('en/index.html',
+     "✓ No signal? Not stuck: notes, photos and receipts kept on the phone, then sent when the signal returns</li>",
+     "✓ No signal: a care photo or an expense receipt is kept on the phone, then sent when the signal returns</li>", 1),
+    ('en/index.html',
+     "and a note, a care photo or an expense receipt is kept on the phone, then sent on its own when the signal returns.",
+     "and a care photo or an expense receipt is kept on the phone, then sent on its own when the signal returns.", 2),
+    # Services à domicile (FAQ « Faut-il Internet ? », JSON-LD + visible)
+    ('logiciel-services-a-domicile.html',
+     "et une note, une photo de soin ou un reçu de dépense part tout seul au retour du réseau.",
+     "et une photo de soin ou un reçu de dépense part tout seul au retour du réseau.", 2),
+    ('en/home-care-services-software.html',
+     "and a note, a care photo or an expense receipt is sent on its own when the signal returns.",
+     "and a care photo or an expense receipt is sent on its own when the signal returns.", 2),
+    # FAQ « Je n'ai pas de réseau, que se passe-t-il ? » (JSON-LD + visible ; mêmes mots, sans apostrophe)
+    ('faq.html',
+     "Une note en cours et les photos (soins et reçus de dépenses) sont gardées sur le téléphone",
+     "Une photo de soin ou un reçu de dépense est gardé sur le téléphone", 2),
+    ('en/faq.html',
+     "A note in progress and photos (care and expense receipts) are kept on the phone:",
+     "A care photo or an expense receipt is kept on the phone:", 2),
+    # Comparatifs (tableau Companyon : notre colonne seulement)
+    ('cliniq-pro-ou-companyon.html',
+     "<td>Notes, photos et reçus gardés sur le téléphone, puis envoyés</td>",
+     "<td>Une photo de soin ou un reçu de dépense : gardé sur le téléphone, puis envoyé</td>", 1),
+    ('en/cliniq-pro-vs-companyon.html',
+     "<td>Notes, photos and receipts kept on the phone, then sent</td>",
+     "<td>A care photo or an expense receipt: kept on the phone, then sent</td>", 1),
+) + tuple(
+    (f, "et sans réseau, vos photos et vos notes attendent dans l'application et partent tout seuls au retour du réseau.",
+        "et sans réseau, une photo de soin ou un reçu de dépense attend dans l'application et part tout seul au retour du réseau.", 1)
+    for f in ('cliniq-pro-ou-jane.html', 'cliniq-pro-ou-yocale.html', 'cliniq-pro-ou-gorendezvous.html')
+) + tuple(
+    (f, "and with no signal, your photos and notes wait in the app and are sent automatically when the signal comes back.",
+        "and with no signal, a care photo or an expense receipt waits in the app and is sent automatically when the signal comes back.", 1)
+    for f in ('en/cliniq-pro-vs-jane.html', 'en/cliniq-pro-vs-yocale.html', 'en/cliniq-pro-vs-gorendezvous.html')
+) + (
+    ('cliniq-pro-ou-jane.html',
+     "vos photos et vos notes attendent et partent au retour du réseau&nbsp;;",
+     "une photo de soin ou un reçu de dépense attend et part au retour du réseau&nbsp;;", 1),
+    ('en/cliniq-pro-vs-jane.html',
+     "your photos and notes wait and go out when the signal comes back;",
+     "a care photo or an expense receipt waits and goes out when the signal comes back;", 1),
+    # Démarrer une entreprise de soins de pieds
+    ('demarrer-entreprise-soins-de-pieds-quebec.html',
+     "sans réseau chez un patient, vos photos et vos notes attendent dans l'application et partent tout seuls au retour du réseau ;",
+     "sans réseau chez un patient, une photo de soin ou un reçu de dépense attend dans l'application et part tout seul au retour du réseau ;", 1),
+    ('en/start-foot-care-business-ontario.html',
+     "with no signal at a client's home, your photos and notes wait in the app and are sent automatically when the signal comes back;",
+     "with no signal at a client's home, a care photo or an expense receipt waits in the app and is sent automatically when the signal comes back;", 1),
+    # Visite de l'application, écran « Note de visite » : le brouillon n'est plus promis « même sans réseau »
+    ('visite-application.html',
+     "Le brouillon est sauvegardé tout seul, même sans réseau.",
+     "Avec du réseau, le brouillon s'enregistre tout seul pendant que vous écrivez.", 1),
+    ('en/app-tour.html',
+     "The draft saves itself, even without a connection.",
+     "With a connection, the draft saves itself while you type.", 1),
+    # llms.txt (résumé pour les IA)
+    ('llms.txt',
+     "les notes, photos de soins et reçus sont gardés sur le téléphone puis envoyés au retour du signal)",
+     "une photo de soin ou un reçu de dépense est gardé sur le téléphone puis envoyé au retour du signal)", 1),
+)
+for f, avant, apres, k in P14:
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : phrase corrigée déjà présente (partie 14 déjà faite ?) : {apres[:60]}')
+    _r(f, avant, apres, k)
+# Contrôle final : sur TOUT ce qui se publie (pages FR et EN, rdv/, js/, llms.txt, sitemap.xml), texte visible ET
+# JSON-LD, chaque phrase qui parle d'une note ET de l'absence de réseau ET d'une attente ou d'un envoi est une
+# promesse, sauf les phrases VOULUES ci-dessous, au compte exact (elles disent le contraire, ou parlent d'un concurrent).
+_NOTE = re.compile(r"\bnotes?\b|\bbrouillons?\b|\bdrafts?\b|charting", re.I)
+_SANS = re.compile(r"sans (?:réseau|signal|connexion|internet)|hors[- ]ligne|offline|retour du (?:réseau|signal)|réseau revient"
+                   r"|without (?:a |any )?(?:network|signal|connection|internet)|no (?:signal|network|connection)"
+                   r"|signal (?:returns|comes back)|back online", re.I)
+_ENVOI = re.compile(r"attend|part\b|partent|envoy|envoi|gard[ée]|sauvegard|enregistr|\bwait|\bsent\b|\bsends?\b|go(?:es)? out"
+                    r"|kept|keeps?\b|saved?\b|saves\b", re.I)
+PERMIS14 = {  # (page, début de la phrase) : compte exact
+    ('bien-demarrer.html', "Sans réseau, une note au dossier ne s'enregistre pas"): 1,            # partie 12 (le contraire)
+    ('en/getting-started.html', 'Without a network connection, a file note is not saved'): 1,       # idem
+}
+def _phrases(t):
+    """Phrases qui parlent d'une note ET d'une attente ou d'un envoi (dans un même membre, coupé aux « , et », « , puis »,
+    « : », « — », cellules), quand l'absence de réseau est dite dans la phrase, la précédente ou la suivante
+    (même bloc). Un bloc = un paragraphe, un point de liste (✓), une rangée de tableau, une valeur JSON-LD."""
+    t = re.sub(r'</td>', ' | ', t)
+    t = re.sub(r'</tr>|</li>|</p>|</h\d>|</summary>', '\n', t)
+    t = _html.unescape(re.sub(r'<[^>]+>', ' ', t)).replace('\\n', '\n')
+    for bloc in re.split(r'\n|"\s*,\s*"|✓|＋', t):
+        ph = [' '.join(x.split()) for x in re.split(r'(?<=[.;!?])\s+', bloc)]
+        for i, p in enumerate(ph):
+            membres = re.split(r',\s+(?:et|and|puis|then|but|mais)\s+|:\s|\s—\s|[|]', p)
+            if not any(_NOTE.search(m) and _ENVOI.search(m) for m in membres): continue
+            if any(_SANS.search(x) for x in ph[max(0, i - 1):i + 2]): yield p
+publies14 = [x.replace(os.sep, '/') for x in glob.glob('*.html') + glob.glob('en/*.html') + glob.glob('rdv/*.html') + glob.glob('js/*.js')] \
+            + [x for x in ('llms.txt', 'sitemap.xml', 'robots.txt') if os.path.exists(x)]
+vus = {}
+for f in publies14:
+    for p in _phrases(TEXTES[f] if f in TEXTES else open(f, encoding='utf-8').read()):
+        cle = next((c for c in PERMIS14 if c[0] == f and p.startswith(c[1])), None)
+        if cle: vus[cle] = vus.get(cle, 0) + 1
+        else: erreurs.append(f'{f} : promesse restante sur une note sans réseau : {p[:160]}')
+for c, k in PERMIS14.items():
+    if vus.get(c, 0) != k: erreurs.append(f'{c[0]} : phrase voulue « {c[1][:50]} » {vus.get(c, 0)} fois au lieu de {k}')
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 14 ({e})')
+if erreurs or len(TEXTES) != 19:
+    print("ARRÊT (partie 14) — rien n'a été écrit par la partie 14 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 19')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 14) : {len(TEXTES)} pages (réseau : photo ou reçu seulement ; plus aucune note promise sans réseau, FR et EN, JSON-LD et llms.txt compris)')
