@@ -1286,7 +1286,9 @@ FAQ16_FR = ("Menu ☰ → " + _g('Paramètres') + " → " + _g('Importer mes pat
     "vos patients en fichier Excel (.xlsx) ou CSV, avec les titres des colonnes sur la première ligne. Choisissez le fichier, puis touchez "
     + _g('Modifier les colonnes') + " et vérifiez chaque colonne choisie, surtout le téléphone et le numéro civique. Touchez "
     + _g('Vérifier mon fichier') + _E + ": rien n'est encore ajouté. Vérifiez que le nombre de patients affiché correspond à votre liste, "
-    "puis touchez " + _g('Importer') + ". Un patient déjà dans CliniQ Pro n'est jamais recréé. Trompé de fichier" + _E + "? Tout de suite "
+    "puis touchez " + _g('Importer') + ". CliniQ Pro reconnaît les patients déjà dans votre liste et ne les ajoute pas une "
+    "deuxième fois. Lisez les lignes signalées" + _E + ": une personne du même nom qu'un patient déjà là peut devoir être ajoutée à "
+    "la main. Trompé de fichier" + _E + "? Tout de suite "
     "après l'import, avant de toucher " + _g('Terminé') + ", touchez " + _g('Je me suis trompé de fichier' + _E + ': annuler cet import')
     + _E + ": les patients ajoutés qui n'ont encore ni rendez-vous, ni note, ni facture sont archivés, jamais effacés.")
 FAQ16_EN_AVANT = ("☰ menu → “Settings” → “Import my patients”. In your old software, export your patient list as an Excel (.xlsx) or CSV "
@@ -1298,7 +1300,9 @@ FAQ16_EN_AVANT = ("☰ menu → “Settings” → “Import my patients”. In 
 FAQ16_EN = ("☰ menu → “Settings” → “Import my patients”. In your old software, export your patient list as an Excel (.xlsx) or CSV file, "
     "with the column titles on the first row. Choose the file, then tap “Change the columns” and check each column picked, especially "
     "the phone and the street number. Tap “Check my file”: nothing is added yet. Check that the number of patients shown matches your "
-    "list, then tap “Import”. A patient already in CliniQ Pro is never created again. Wrong file? Right after the import, before tapping "
+    "list, then tap “Import”. CliniQ Pro recognizes patients already in your list and does not add them a second time. Read the "
+    "flagged rows: a person with the same name as an existing patient may need to be added by hand. Wrong file? Right after the "
+    "import, before tapping "
     "“Done”, tap “Wrong file: cancel this import”: the added patients who do not yet have an appointment, a note or an invoice are "
     "archived, never erased.")
 for f, avant, apres in (('faq.html', FAQ16_FR_AVANT, FAQ16_FR), ('en/faq.html', FAQ16_EN_AVANT, FAQ16_EN)):
