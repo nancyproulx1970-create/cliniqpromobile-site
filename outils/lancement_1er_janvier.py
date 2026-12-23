@@ -1345,3 +1345,15 @@ if erreurs or len(TEXTES) != 6:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 16) : {len(TEXTES)} pages (import des patients : colonnes à vérifier, FAQ de l\'import, annulation juste après), FR et EN, JSON-LD compris')
+
+# ================================================================ emplacement de la partie 17 (fausses promesses, Oui de Nancy)
+# Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
+# par son propre commit (« git revert »), sans toucher aux autres.
+
+# ================================================================ emplacement de la partie 18 (texte légal, Oui distinct)
+# Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
+# par son propre commit (« git revert »), sans toucher aux autres.
+
+# ================================================================ emplacement de la partie 19 (optionnelle, Oui à part)
+# Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
+# par son propre commit (« git revert »), sans toucher aux autres.
