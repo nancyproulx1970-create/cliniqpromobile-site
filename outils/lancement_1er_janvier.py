@@ -1359,7 +1359,9 @@ print(f'OK (partie 16) : {len(TEXTES)} pages (import des patients : colonnes à 
 # changé le 1er janvier 2027 » (partie 6) nomme ces ajouts. Rien d'autre.
 #   OpenAI : + transcription de la boîte vocale (boite-vocale, whisper-1), + préparation des réponses du soutien
 #            (soutien-reponse), + assistant des visiteurs du site (aide-site).
-#   Twilio : + confirmation par texto d'un rendez-vous pris en ligne (reservation), + appels au numéro de soutien (boite-vocale).
+#   Twilio : + confirmation par texto d'un rendez-vous pris en ligne (reservation), + appels au numéro de soutien (boite-vocale),
+#            + texto qui avertit notre responsable qu'un permis doit être vérifié pour un échange de PTI (pti-echange-courriel ;
+#            accord de l'intermédiaire du 23/12 au soir ; même phrase, mot pour mot, que la politique v8 de l'app).
 #   Apple  : nouvelle ligne, achat intégré sur iPhone et iPad (apple-achat, App Store Server API).
 # INDÉPENDANTE de la partie 17 (autres pages) : pour la retirer, défaire son commit. La date de la politique (1er janvier 2027,
 # partie 6) ne change pas. À FAIRE AUSSI hors du site : le texte de l'app est en base
@@ -1372,10 +1374,10 @@ P6_EN = ("<p>The website now counts clicks to Google Play and the App Store anon
          "visit is also sent to Google, with no name, email or identifier. ")
 AJOUT18_FR = ("La liste de nos fournisseurs est complétée : OpenAI (transcription de notre boîte vocale, préparation des réponses au "
               "soutien, assistant des visiteurs du site), Twilio (confirmation par texto d'un rendez-vous pris en ligne, appels à notre "
-              "numéro de soutien) et Apple (achat intégré sur iPhone et iPad). ")
+              "numéro de soutien, avis de vérification d'un permis pour un échange de PTI) et Apple (achat intégré sur iPhone et iPad). ")
 AJOUT18_EN = ("The list of our providers has been completed: OpenAI (transcribing our voicemail, preparing support replies, the "
               "assistant for website visitors), Twilio (text-message confirmation of an appointment booked online, calls to our "
-              "support number) and Apple (in-app purchase on iPhone and iPad). ")
+              "support number, notice that a licence must be checked for a PTI exchange) and Apple (in-app purchase on iPhone and iPad). ")
 P18 = (
     # Entrée « Ce qui a changé le 1er janvier 2027 » (partie 6) : son début reste mot pour mot ; elle nomme les ajouts, sinon
     # « Le reste de la politique est inchangé » serait faux.
@@ -1391,8 +1393,10 @@ P18 = (
     ('confidentialite.html',
      "si vous activez cette fonction (numéro du patient, date et heure du rendez-vous).</p></li>",
      "si vous activez cette fonction (numéro du patient, date et heure du rendez-vous) ; la confirmation par texto d'un "
-     "rendez-vous pris en ligne, lorsque la personne choisit le texto ; et les appels à notre numéro de soutien (numéro de la "
-     "personne qui appelle et message laissé sur notre boîte vocale).</p></li>", 1),
+     "rendez-vous pris en ligne, lorsque la personne choisit le texto ; les appels à notre numéro de soutien (numéro de la "
+     "personne qui appelle et message laissé sur notre boîte vocale) ; et le texto qui avertit notre responsable qu'un permis "
+     "d'exercice doit être vérifié pour un échange de PTI (nom, numéro de permis, ville et province de l'infirmière ou de "
+     "l'infirmier).</p></li>", 1),
     ('confidentialite.html',
      "CliniQ Pro n’a pas accès et ne conserve pas les données complètes de votre carte de paiement.</p></li>",
      "CliniQ Pro n’a pas accès et ne conserve pas les données complètes de votre carte de paiement.</p></li>\n"
@@ -1407,8 +1411,9 @@ P18 = (
     ('en/privacy.html',
      "if you turn this feature on (patient’s number, appointment date and time).</p></li>",
      "if you turn this feature on (patient’s number, appointment date and time); the text-message confirmation of an appointment "
-     "booked online, when the person chooses text messages; and calls to our support number (caller’s number and the message "
-     "left on our voicemail).</p></li>", 1),
+     "booked online, when the person chooses text messages; calls to our support number (caller’s number and the message "
+     "left on our voicemail); and the text message that alerts our privacy officer when a practice licence must be checked for a "
+     "PTI exchange (name, licence number, city and province of the nurse).</p></li>", 1),
     ('en/privacy.html',
      "CliniQ Pro does not have access to, and does not keep, the full data of your payment card.</p></li>",
      "CliniQ Pro does not have access to, and does not keep, the full data of your payment card.</p></li>\n"
