@@ -1350,6 +1350,248 @@ print(f'OK (partie 16) : {len(TEXTES)} pages (import des patients : colonnes à 
 # Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
 # par son propre commit (« git revert »), sans toucher aux autres.
 
+# ---------------------------------------------------------------- partie 17 (23/12/2026) — audit du 23/12, EN ATTENTE du Oui de Nancy
+# Exception au gel du texte : fausses promesses. Chaque phrase revérifiée dans le code (app 458 = 3ca0a8be, iPhone 435 =
+# 3d993495, serveur : structure_prod.sql et supabase/functions) : preuves dans PARTIE17_TEXTES.md.
+#   B2. Sécurité et Loi 25 (FR, EN) : « Les dossiers ne sont jamais effacés » contredit la fin d'accès (90 jours, deux rappels,
+#       remise puis destruction : fins_acces_* de structure_prod.sql, remise-fin-acces).
+#   B3. Le PTI : « jamais par courriel » n'est vrai que pour « Envoyer dans CliniQ Pro » (quand une demande existe) ; sinon, ou avec
+#       « Autre façon (PDF) », le PDF part par le partage du téléphone (ouvrir_pti.dart l. 625-768).
+#   B4. Page « Adresse confirmée » (FR, EN) : un lien expiré ou déjà servi revient avec « error » dans le # ou le ? ; il est lu
+#       AVANT d'effacer l'adresse, et la page le dit. Aucune adresse courriel ajoutée (EN : « support@ » reste 3 fois).
+#   B5. Quatre affirmations : Excel (seulement les reçus de dépenses ; le sommaire est un PDF), un seul code QR pour tous les
+#       centres, « aucune copie dans la sauvegarde » (Android seulement), texto de la veille (seulement avec l'accord).
+#   FAQ (visible + JSON-LD, FR et EN) : « Est-ce que des données sont supprimées définitivement ? » prend la même règle que B2 ;
+#       « Tout passe par CliniQ Pro » (demande de PTI) devient « La demande passe par CliniQ Pro ».
+#   B6. Tableaux à 375 px : chaque tableau du site (hors registre imprimable, déjà dans un cadre) va dans un cadre défilant
+#       (overflow-x:auto), nommé et atteignable au clavier, sans effet à l'impression ; la marge passe du tableau au cadre,
+#       l'espacement ne change pas. Aucun texte changé.
+# Compte exact, tout en mémoire, tout-ou-rien.
+erreurs = []
+TEXTES = {}
+P17 = (
+    # B2
+    ('securite-loi-25.html',
+     "Les dossiers ne sont jamais effacés&nbsp;: on les archive.</p>",
+     "Tant que votre compte est actif, les dossiers ne sont jamais effacés&nbsp;: on les archive. Si votre abonnement ou votre "
+     "essai prend fin, vous gardez 90&nbsp;jours pour consulter et exporter vos dossiers, avec deux rappels par courriel&nbsp;; "
+     "ensuite, vos dossiers vous sont remis, puis détruits (<a href=\"fermeture-compte.html\">fermeture du compte</a>).</p>", 1),
+    ('en/security-privacy.html',
+     "Records are never erased: they are archived.</p>",
+     "As long as your account is active, records are never erased: they are archived. If your subscription or trial ends, you "
+     "have 90 days to view and export your records, with two email reminders; after that, your records are handed over to you "
+     "and then destroyed (<a href=\"close-account.html\">closing your account</a>).</p>", 1),
+    # B3
+    ('visite-application.html',
+     "<li>« Envoyer dans CliniQ Pro » : le PTI entre directement dans le dossier du patient de la collègue. Jamais par courriel ni par texto.</li>",
+     "<li>« Envoyer dans CliniQ Pro » : quand la ou le collègue vous a demandé le PTI dans CliniQ Pro, il entre directement dans "
+     "le dossier de sa patiente ou de son patient, sans courriel ni texto.</li><li>« Autre façon (PDF) », ou s'il n'y a pas de demande dans CliniQ Pro : "
+     "le PTI devient un PDF que vous envoyez vous-même, par le moyen de votre choix.</li>", 1),
+    ('visite-application.html',
+     "<p>Le PTI reste chez l'hébergeur canadien sécurisé de CliniQ Pro, du début à la fin : les renseignements du patient ne passent jamais par un courriel, Google ou une messagerie.</p>",
+     "<p>Envoyé dans CliniQ Pro, le PTI reste chez l'hébergeur canadien sécurisé de CliniQ Pro, du début à la fin : les "
+     "renseignements du patient ne passent pas par un courriel, Google ou une messagerie.</p>", 1),
+    ('en/app-tour.html',
+     "<li>“Send in CliniQ Pro”: the care plan goes straight into the colleague's patient record. Never by email or text message.</li>",
+     "<li>“Send in CliniQ Pro”: when the colleague asked you for the care plan in CliniQ Pro, it goes straight into their "
+     "patient's record, with no email or text message.</li><li>“Another way (PDF)”, or when there is no request in CliniQ Pro: "
+     "the care plan becomes a PDF that you send yourself, the way you choose.</li>", 1),
+    ('en/app-tour.html',
+     "<p>The care plan stays with CliniQ Pro's secure Canadian host from start to finish: patient information never goes through email, Google or a messaging app.</p>",
+     "<p>Sent in CliniQ Pro, the care plan stays with CliniQ Pro's secure Canadian host from start to finish: patient "
+     "information does not go through email, Google or a messaging app.</p>", 1),
+    ('en/index.html', "Sent in CliniQ Pro, never by email.", "Can be sent through CliniQ Pro, with no email.", 2),  # alt + légende
+    # B4
+    ('compte-confirme.html',
+     "<script>/* Lot 416 : le code du lien ne reste pas dans la barre d'adresse ni dans l'historique. */\n"
+     "try{if(location.search||location.hash)history.replaceState(null,'',location.pathname)}catch(e){}</script>\n"
+     "<h1 class=\"disp\">Adresse confirmée</h1>\n"
+     "<p class=\"intro\">Votre adresse courriel est confirmée.</p>\n"
+     "<p>Revenez dans l'application CliniQ Pro et touchez «&nbsp;Connexion&nbsp;».</p>\n",
+     "<script>/* Lot 416 : le code du lien ne reste pas dans la barre d'adresse ni dans l'historique.\n"
+     "   Partie 17 : un lien expiré ou déjà servi revient avec « error » dans le # ou le ? : on le lit AVANT d'effacer l'adresse. */\n"
+     "var lienRefuse=false;\n"
+     "try{lienRefuse=!!(new URLSearchParams(location.hash.slice(1)).get('error')||new URLSearchParams(location.search).get('error'))}catch(e){}\n"
+     "try{if(location.search||location.hash)history.replaceState(null,'',location.pathname)}catch(e){}</script>\n"
+     "<div id=\"lien-ok\">\n"
+     "<h1 class=\"disp\">Adresse confirmée</h1>\n"
+     "<p class=\"intro\">Votre adresse courriel est confirmée.</p>\n"
+     "<p>Revenez dans l'application CliniQ Pro et touchez «&nbsp;Connexion&nbsp;».</p>\n"
+     "</div>\n"
+     "<div id=\"lien-refuse\" hidden>\n"
+     "<h1 class=\"disp\">Ce lien ne fonctionne plus</h1>\n"
+     "<p class=\"intro\">Ce lien de confirmation a expiré ou a déjà servi.</p>\n"
+     "<p>Vous avez déjà confirmé votre adresse&nbsp;? Revenez dans l'application CliniQ Pro et touchez «&nbsp;Connexion&nbsp;».</p>\n"
+     "<p>Sinon, demandez un nouveau lien&nbsp;: dans l'application, onglet «&nbsp;Inscription&nbsp;», entrez la même adresse "
+     "courriel et votre mot de passe, puis touchez «&nbsp;Créer mon compte&nbsp;». Un nouveau courriel de confirmation vous est "
+     "envoyé (regardez aussi dans les pourriels).</p>\n"
+     "</div>\n"
+     "<script>if(lienRefuse){document.getElementById('lien-ok').hidden=true;document.getElementById('lien-refuse').hidden=false;"
+     "document.title='Lien expiré | CliniQ Pro'}</script>\n", 1),
+    ('en/account-confirmed.html',
+     "<script>/* Lot 416 : le code du lien ne reste pas dans la barre d'adresse ni dans l'historique. */\n"
+     "try{if(location.search||location.hash)history.replaceState(null,'',location.pathname)}catch(e){}</script>\n"
+     "<h1 class=\"disp\">Email confirmed</h1>\n"
+     "<p class=\"intro\">Your email address is confirmed.</p>\n"
+     "<p>Go back to the CliniQ Pro app and tap “Log in”.</p>\n",
+     "<script>/* Lot 416 : le code du lien ne reste pas dans la barre d'adresse ni dans l'historique.\n"
+     "   Partie 17 : un lien expiré ou déjà servi revient avec « error » dans le # ou le ? : on le lit AVANT d'effacer l'adresse. */\n"
+     "var lienRefuse=false;\n"
+     "try{lienRefuse=!!(new URLSearchParams(location.hash.slice(1)).get('error')||new URLSearchParams(location.search).get('error'))}catch(e){}\n"
+     "try{if(location.search||location.hash)history.replaceState(null,'',location.pathname)}catch(e){}</script>\n"
+     "<div id=\"lien-ok\">\n"
+     "<h1 class=\"disp\">Email confirmed</h1>\n"
+     "<p class=\"intro\">Your email address is confirmed.</p>\n"
+     "<p>Go back to the CliniQ Pro app and tap “Log in”.</p>\n"
+     "</div>\n"
+     "<div id=\"lien-refuse\" hidden>\n"
+     "<h1 class=\"disp\">This link no longer works</h1>\n"
+     "<p class=\"intro\">This confirmation link has expired or has already been used.</p>\n"
+     "<p>Already confirmed your email address? Go back to the CliniQ Pro app and tap “Log in”.</p>\n"
+     "<p>Otherwise, ask for a new link: in the app, on the “Sign up” tab, enter the same email address and your password, then "
+     "tap “Create my account”. A new confirmation email is sent to you (also check your spam folder).</p>\n"
+     "</div>\n"
+     "<script>if(lienRefuse){document.getElementById('lien-ok').hidden=true;document.getElementById('lien-refuse').hidden=false;"
+     "document.title='Link expired | CliniQ Pro'}</script>\n", 1),
+    # B5 — Excel : seulement les reçus de dépenses ; le sommaire du comptable est un PDF
+    ('cliniq-pro-ou-jane.html',
+     "Revenus, dépenses et kilométrage réunis, en PDF ou en Excel, sans tri de papiers en février.",
+     "Revenus, dépenses et kilométrage réunis dans un sommaire PDF, et vos reçus de dépenses aussi en Excel, sans tri de papiers en février.", 1),
+    ('en/cliniq-pro-vs-jane.html',
+     "Income, expenses and mileage together, as PDF or Excel, with no pile of paper to sort in February.",
+     "Income, expenses and mileage together in a PDF summary, and your expense receipts also in Excel, with no pile of paper to sort in February.", 1),
+    # B5 — un seul code QR pour tous les centres
+    ('cliniq-pro-ou-gorendezvous.html', "en clinique, en CHSLD et en résidence, avec un code QR par lieu)",
+     "en clinique, en CHSLD et en résidence, avec un seul code QR pour tous vos centres)", 1),
+    ('en/cliniq-pro-vs-gorendezvous.html', "in clinics, long-term care homes and residences, with a QR code for each place)",
+     "in clinics, long-term care homes and residences, with one QR code for all your centres)", 1),
+    # B5 — sauvegarde du téléphone : Android seulement
+    ('index.html',
+     "Captures d'écran bloquées par défaut sur Android (vous pouvez les permettre dans les réglages), aucune copie dans la sauvegarde du téléphone.",
+     "Sur Android, captures d'écran bloquées par défaut (vous pouvez les permettre dans les réglages) et aucune copie dans la sauvegarde du téléphone.", 1),
+    ('en/index.html',
+     "Screenshots blocked by default on Android (you can allow them in the settings), and no copy in the phone's backup.",
+     "On Android, screenshots blocked by default (you can allow them in the settings) and no copy in the phone's backup.", 1),
+    # B5 — texto de la veille : seulement avec l'accord de la personne (FAQ de l'accueil : visible + JSON-LD)
+    ('index.html', "Un texto part tout seul 24 h avant chaque rendez-vous.",
+     "Un texto part tout seul 24 h avant chaque rendez-vous, aux patientes et patients qui ont donné leur accord.", 2),
+    ('index.html', "Vos patients ont reçu leur rappel par texto la veille, tout seul, 24 h avant.",
+     "Vos patientes et patients qui ont donné leur accord ont reçu leur rappel par texto la veille, tout seul, 24 h avant.", 1),
+    ('en/index.html', "A text message goes out on its own 24 hours before each appointment.",
+     "A text message goes out on its own 24 hours before each appointment, to patients who agreed.", 2),
+    ('en/index.html', "Your patients got their reminder by text the day before, on its own, 24 hours ahead.",
+     "Your patients who agreed got their reminder by text the day before, on its own, 24 hours ahead.", 1),
+    ('agenda-soins-a-domicile.html', "Un texto part à votre patient 24 h avant chaque rendez-vous.",
+     "Un texto part à votre patiente ou patient 24 h avant chaque rendez-vous, si la personne a donné son accord.", 1),
+    ('en/scheduling.html', "A text message goes to your patient 24 hours before each appointment.",
+     "A text message goes to your patient 24 hours before each appointment, if they agreed.", 1),
+)
+for f, avant, apres, k in P17:
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : phrase de la partie 17 déjà présente (partie 17 déjà faite ?) : {apres[:60]}')
+    _r(f, avant, apres, k)
+# B2 (suite) et B3 (suite) dans la FAQ : visible ET JSON-LD (_faq : apostrophes &#x27; dans le visible).
+_E = '\u00a0'
+SUPPR17_FR_AVANT = (f"Les dossiers patients ne sont jamais supprimés{_E}: on change leur statut. Les dépenses et odomètres retirés "
+    "restent dans l'historique, les factures annulées sont conservées, les photos retirées restent au dossier et les brouillons "
+    f"retirés se restaurent. Seule exception{_E}: un rendez-vous sans note, photo, sachet, facture ni reçu peut être supprimé "
+    "définitivement.")
+SUPPR17_FR = (f"Tant que votre compte est actif, les dossiers patients ne sont jamais supprimés{_E}: on change leur statut. Les "
+    "dépenses et odomètres retirés restent dans l'historique, les factures annulées sont conservées, les photos retirées restent "
+    f"au dossier et les brouillons retirés se restaurent. Seule exception{_E}: un rendez-vous sans note, photo, sachet, facture ni "
+    "reçu peut être supprimé définitivement. Si votre abonnement ou votre essai prend fin, vous gardez 90 jours pour consulter et "
+    f"exporter vos dossiers{_E}; ensuite, ils vous sont remis, puis détruits (voir «{_E}Fermer mon compte{_E}»).")
+SUPPR17_EN_AVANT = ("Patient records are never deleted: their status is changed. Removed expenses and odometer readings stay in the "
+    "history, cancelled invoices are kept, removed photos stay in the record and removed drafts can be restored. Only exception: an "
+    "appointment with no note, photo, pouch, invoice or receipt can be permanently deleted.")
+SUPPR17_EN = ("As long as your account is active, patient records are never deleted: their status is changed. Removed expenses and "
+    "odometer readings stay in the history, cancelled invoices are kept, removed photos stay in the record and removed drafts can "
+    "be restored. Only exception: an appointment with no note, photo, pouch, invoice or receipt can be permanently deleted. If your "
+    "subscription or trial ends, you have 90 days to view and export your records; after that, they are handed over to you and "
+    "then destroyed (see “Close my account”).")
+DEMANDE17 = (('faq.html', "Tout passe par CliniQ Pro, sans courriel ni texto avec les renseignements du patient.",
+              "La demande passe par CliniQ Pro, sans courriel ni texto avec les renseignements du patient."),
+             ('en/faq.html', "Everything goes through CliniQ Pro, with no email or text containing the patient's information.",
+              "The request goes through CliniQ Pro, with no email or text containing the patient's information."))
+for f, avant, apres in (('faq.html', SUPPR17_FR_AVANT, SUPPR17_FR), ('en/faq.html', SUPPR17_EN_AVANT, SUPPR17_EN)) + DEMANDE17:
+    if _lire(f).count(apres) + _lire(f).count(apres.replace("'", '&#x27;')) != 0:
+        erreurs.append(f'{f} : texte de la partie 17 déjà présent (partie 17 déjà faite ?) : {apres[:60]}')
+    _faq(f, avant, apres)
+# B6 : cadre défilant autour de chaque tableau (relevé du 23/12 : 37 pages, 46 tableaux, tous <table class="t…">, aucun déjà
+# dans un cadre). Le registre imprimable (FR, EN) a déjà le sien : il n'est pas touché.
+# Le cadre peut recevoir le focus (clavier) et se nomme dans la langue de la page ; à l'impression, il ne coupe rien. Le site
+# n'a pas de feuille de style commune ni de règle d'impression hors du registre imprimable : la règle va dans l'en-tête de
+# chaque page cadrée.
+def _cadre(f):
+    nom = 'Table (scrolls sideways)' if f.startswith('en/') else 'Tableau (défile de côté)'
+    return (f'<div class="defile-tableau" role="region" tabindex="0" aria-label="{nom}" style="overflow-x:auto;margin:8px 0 16px">'
+            '<table style="margin:0" class="t')
+IMPRESSION17 = '<style>@media print{.defile-tableau{overflow:visible!important}}</style>\n</head>'
+TABLEAUX17 = {
+    'alternatives-jane-app-canada.html': 1, 'argent-pratique-a-son-compte-sante.html': 1,
+    'choisir-logiciel-sante-domicile-quebec-canada.html': 1, 'cliniq-pro-ou-colib.html': 2, 'cliniq-pro-ou-companyon.html': 2,
+    'cliniq-pro-ou-gorendezvous.html': 1, 'cliniq-pro-ou-jane.html': 1, 'cliniq-pro-ou-owl-practice.html': 1,
+    'cliniq-pro-ou-yocale.html': 1, 'deduction-kilometrage-travailleur-autonome.html': 1,
+    'formation-soins-de-pieds-infirmiere-canada.html': 2, 'glossaire-titres-sigles-sante-francais-anglais.html': 3,
+    'infirmieres-auxiliaires-hors-quebec-pratique-privee.html': 1, 'inscription-tps-tvq-seuil-30000-calculateur.html': 1,
+    'meilleurs-logiciels-sante-a-son-compte-canada.html': 1, 'qui-rembourse-soins-pieds-soins-infirmiers-domicile.html': 2,
+    'taxe-services-sante-par-province-outil.html': 1, 'tps-tvh-tvq-professionnels-sante-autonomes.html': 1,
+    'en/best-clinic-software-canada.html': 1, 'en/best-software-self-employed-health-professionals-canada.html': 1,
+    'en/choosing-home-health-software-canada.html': 1, 'en/cliniq-pro-vs-colib.html': 2, 'en/cliniq-pro-vs-companyon.html': 2,
+    'en/cliniq-pro-vs-gorendezvous.html': 1, 'en/cliniq-pro-vs-jane.html': 1, 'en/cliniq-pro-vs-owl-practice.html': 1,
+    'en/cliniq-pro-vs-yocale.html': 1, 'en/foot-care-nurse-courses-canada.html': 2,
+    'en/glossary-health-titles-acronyms-french-english.html': 3, 'en/gst-hst-qst-self-employed-health-professionals.html': 1,
+    'en/gst-hst-registration-30000-threshold-calculator.html': 1, 'en/jane-app-alternatives-canada.html': 1,
+    'en/mileage-deduction-self-employed.html': 1, 'en/money-self-employed-health-practice.html': 1,
+    'en/software-rpn-lpn-rn-private-practice.html': 1, 'en/tax-on-health-services-by-province-tool.html': 1,
+    'en/who-pays-foot-care-home-nursing-coverage.html': 2,
+}
+for f, k in TABLEAUX17.items():
+    s = _lire(f)
+    if 'defile-tableau' in s: erreurs.append(f'{f} : cadre de tableau déjà présent (partie 17 déjà faite ?)'); continue
+    if (s.count('<table'), s.count('<table class="t'), s.count('</table>'), s.count('</head>')) != (k, k, k, 1):
+        erreurs.append(f'{f} : {s.count("<table")} tableau(x) au lieu de {k}, ou en-tête introuvable'); continue
+    TEXTES[f] = s.replace('<table class="t', _cadre(f)).replace('</table>', '</table></div>').replace('</head>', IMPRESSION17)
+# Contrôle final, sur tout ce qui se publie : plus aucune des promesses retirées ; chaque tableau dans un cadre (sauf le
+# registre imprimable) ; la page « Adresse confirmée » garde ses adresses (EN : support@ 3 fois, FR : soutien@ 3 fois).
+_AUTRES17 = (
+    "Les dossiers ne sont jamais effacés", "Records are never erased", "Jamais par courriel ni par texto",
+    "Never by email or text message", "ne passent jamais par un courriel", "never goes through email", "never by email",
+    "code QR par lieu", "QR code for each place", "Revenus, dépenses et kilométrage réunis, en PDF ou en Excel",
+    "Income, expenses and mileage together, as PDF or Excel", "Android (vous pouvez les permettre dans les réglages), aucune copie",
+    "Screenshots blocked by default on Android (you can allow them in the settings), and no copy",
+    "24 h avant chaque rendez-vous.", "24 hours before each appointment.", "Vos patients ont reçu leur rappel",
+    "Your patients got their reminder", "Les dossiers patients ne sont jamais supprimés", "Patient records are never deleted",
+    "Tout passe par CliniQ Pro, sans courriel", "Everything goes through CliniQ Pro, with no email",
+)
+CADRES_DEJA = ('registre-kilometrage-a-imprimer.html', 'en/printable-mileage-log.html')
+for f in publies14:
+    s = TEXTES[f] if f in TEXTES else open(f, encoding='utf-8').read()
+    for a in _AUTRES17:
+        if a in s: erreurs.append(f'{f} : encore présent après la partie 17 : {a}')
+    if f.endswith('.html') and f not in CADRES_DEJA and s.count('<table') != s.count(_cadre(f)):
+        erreurs.append(f'{f} : tableau hors cadre après la partie 17')
+    if f.endswith('.html') and s.count('defile-tableau{overflow:visible') != (1 if 'class="defile-tableau"' in s else 0):
+        erreurs.append(f'{f} : règle d\'impression du cadre absente ou en double')
+for f, t, k in (('faq.html', SUPPR17_FR, 1), ('faq.html', SUPPR17_FR.replace("'", '&#x27;'), 1), ('en/faq.html', SUPPR17_EN, 2),  # EN : aucune apostrophe, même texte visible et JSON-LD
+                ('faq.html', DEMANDE17[0][2], 2),
+                ('en/faq.html', DEMANDE17[1][2], 1), ('en/faq.html', DEMANDE17[1][2].replace("'", '&#x27;'), 1)):
+    if _lire(f).count(t) != k: erreurs.append(f'{f} : texte ajouté {_lire(f).count(t)} fois au lieu de {k} : {t[:50]}')
+for f, adr in (('compte-confirme.html', 'soutien@cliniqpromobile.ca'), ('en/account-confirmed.html', 'support@cliniqpromobile.ca')):
+    s = _lire(f)
+    if s.count(adr) != 3 or s.count('@cliniqpromobile.ca') != 3: erreurs.append(f'{f} : adresses courriel changées par la partie 17')
+    if s.count('id="lien-refuse" hidden') != 1 or s.count("get('error')") != 2: erreurs.append(f'{f} : lecture de l\'erreur absente')
+    if s.find("get('error')") > s.find('history.replaceState'): erreurs.append(f'{f} : l\'erreur doit être lue AVANT d\'effacer l\'adresse')
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 17 ({e})')
+if erreurs or len(TEXTES) != 49:
+    print("ARRÊT (partie 17) — rien n'a été écrit par la partie 17 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 49')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 17) : {len(TEXTES)} pages (90 jours puis remise et destruction ; PTI sans fausse promesse ; lien de confirmation expiré ; Excel, code QR, sauvegarde Android, texto avec accord ; FAQ : suppression et demande de PTI ; tableaux dans un cadre à 375 px), FR et EN, JSON-LD compris — EN ATTENTE du Oui de Nancy')
+
 # ================================================================ emplacement de la partie 18 (texte légal, Oui distinct)
 # Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
 # par son propre commit (« git revert »), sans toucher aux autres.
