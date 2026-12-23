@@ -1170,3 +1170,96 @@ if erreurs or len(TEXTES) != 19:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 14) : {len(TEXTES)} pages (réseau : photo ou reçu seulement ; plus aucune note promise sans réseau, FR et EN, JSON-LD et llms.txt compris)')
+
+# ---------------------------------------------------------------- partie 15 (22/12/2026) — demandée par l'intermédiaire (22/12)
+# DERNIÈRE retouche du texte avant la bascule (sauf erreur de prix, de date, de confidentialité ou fausse promesse).
+# 1. Page Jane (FR, EN) : la fin « un envoi impossible vous est dit tout de suite, au lieu de tourner dans le vide » est
+#    fausse (aide 251 : « Enregistrer » peut tourner plus de 30 secondes ; aide 45 : aucun message pour la note au
+#    dossier) : retirée ; « et » devant « une photo de soin ». Relevé du 22/12 : la même promesse, dite autrement,
+#    n'est sur aucune autre page.
+# 2. FAQ « Je n'ai pas de réseau » (visible + JSON-LD, FR et EN) : conditions du reçu papier, de la désinstallation et
+#    de la note au dossier (aide 251). Les autres pages restent courtes.
+# 3. en/getting-started.html : « a file note » → « a note in the record » (libellé de l'app, traductions_en.dart,
+#    458 l. 2034).
+# Compte exact, tout en mémoire, tout-ou-rien. Le contrôle final de la partie 14 est refait sur ce qui se publie : les
+# phrases « n'écrivez pas » / « do not write » disent le contraire d'une promesse et sont permises, au compte exact.
+erreurs = []
+TEXTES = {}
+_E = '\u00a0'  # espace insécable, comme partout sur le site FR (devant « » », « : », après « « »)
+FAQ15_FR = (f"Gardez le reçu papier tant que sa photo n'est pas visible dans «{_E}Mes reçus de dépenses{_E}», et ne "
+            f"désinstallez pas l'application pendant qu'une photo attend. N'écrivez pas de note au dossier sans réseau{_E}: "
+            "elle ne serait pas enregistrée.")
+FAQ15_EN = ("Keep the paper receipt until its photo shows in “My expense receipts”, and do not uninstall the app while a "
+            "photo is waiting. Do not write a note in the record without a connection: it would not be saved.")
+P15 = (
+    ('cliniq-pro-ou-jane.html',
+     "vos lieux restent lisibles&nbsp;; une photo de soin ou un reçu de dépense attend et part au retour du réseau&nbsp;; "
+     "et un envoi impossible vous est dit tout de suite, au lieu de tourner dans le vide.</li>",
+     "vos lieux restent lisibles&nbsp;; et une photo de soin ou un reçu de dépense attend et part au retour du réseau.</li>", 1),
+    ('en/cliniq-pro-vs-jane.html',
+     "your locations stay readable; a care photo or an expense receipt waits and goes out when the signal comes back; "
+     "and a send that cannot go through tells you right away instead of spinning.</li>",
+     "your locations stay readable; and a care photo or an expense receipt waits and goes out when the signal comes back.</li>", 1),
+    # FAQ FR : JSON-LD (apostrophe droite, fin « "} ») puis visible (&#x27;, fin « </p> »)
+    ('faq.html',
+     f"Envoi automatique dès le retour du réseau.{_E}» Les autres enregistrements, par exemple une facture, demandent "
+     f"Internet{_E}: reconnectez-vous au réseau, puis touchez «{_E}Réessayer{_E}».\"}}",
+     f"Envoi automatique dès le retour du réseau.{_E}» " + FAQ15_FR + " Les autres enregistrements, par exemple une "
+     f"facture, demandent Internet{_E}: reconnectez-vous au réseau, puis touchez «{_E}Réessayer{_E}».\"}}", 1),
+    ('faq.html',
+     f"Envoi automatique dès le retour du réseau.{_E}» Les autres enregistrements, par exemple une facture, demandent "
+     f"Internet{_E}: reconnectez-vous au réseau, puis touchez «{_E}Réessayer{_E}».</p>",
+     f"Envoi automatique dès le retour du réseau.{_E}» " + FAQ15_FR.replace("'", "&#x27;") + " Les autres enregistrements, "
+     f"par exemple une facture, demandent Internet{_E}: reconnectez-vous au réseau, puis touchez «{_E}Réessayer{_E}».</p>", 1),
+    ('en/faq.html',
+     "It will be sent automatically when you're back online.” Other records",
+     "It will be sent automatically when you're back online.” " + FAQ15_EN + " Other records", 1),
+    ('en/faq.html',
+     "It will be sent automatically when you&#x27;re back online.” Other records",
+     "It will be sent automatically when you&#x27;re back online.” " + FAQ15_EN.replace("'", "&#x27;") + " Other records", 1),
+    ('en/getting-started.html',
+     "Without a network connection, a file note is not saved",
+     "Without a network connection, a note in the record is not saved", 1),
+)
+for f, avant, apres, k in P15:
+    if _lire(f).count(apres) != 0: erreurs.append(f'{f} : phrase corrigée déjà présente (partie 15 déjà faite ?) : {apres[:60]}')
+    _r(f, avant, apres, k)
+# Contrôle final (même détecteur que la partie 14, sur tout ce qui se publie, visible et JSON-LD) : seules restent les
+# phrases qui disent le CONTRAIRE d'une promesse, au compte exact.
+PERMIS15 = {
+    ('bien-demarrer.html', "Sans réseau, une note au dossier ne s'enregistre pas"): 1,                 # partie 12
+    ('en/getting-started.html', 'Without a network connection, a note in the record is not saved'): 1,  # partie 12 + 15
+}
+_AUTRES15 = (  # promesses retirées par la partie 15 : plus nulle part
+    "vous est dit tout de suite", "au lieu de tourner dans le vide", "cannot go through tells you", "instead of spinning",
+    "a file note",
+)
+# Les phrases ajoutées à la FAQ : présentes au compte exact (visible + JSON-LD), FR et EN.
+_AJOUTS15 = {('faq.html', FAQ15_FR): 1, ('faq.html', FAQ15_FR.replace("'", "&#x27;")): 1,
+             ('en/faq.html', FAQ15_EN): 2}  # EN : aucune apostrophe, la même phrase au visible et au JSON-LD
+vus = {}
+for f in publies14:
+    s = TEXTES[f] if f in TEXTES else open(f, encoding='utf-8').read()
+    for a in _AUTRES15:
+        if a in s: erreurs.append(f'{f} : encore présent après la partie 15 : {a}')
+    for p in _phrases(s):
+        cle = next((c for c in PERMIS15 if c[0] == f and p.startswith(c[1])), None)
+        if cle: vus[cle] = vus.get(cle, 0) + 1
+        elif p.startswith(("N'écrivez pas de note au dossier sans réseau", 'Do not write a note in the record without a connection')) \
+                and f in ('faq.html', 'en/faq.html'):
+            vus[(f, 'ajout15')] = vus.get((f, 'ajout15'), 0) + 1
+        else: erreurs.append(f'{f} : promesse restante sur une note sans réseau : {p[:160]}')
+for c, k in PERMIS15.items():
+    if vus.get(c, 0) != k: erreurs.append(f'{c[0]} : phrase voulue « {c[1][:50]} » {vus.get(c, 0)} fois au lieu de {k}')
+for (f, t), k in _AJOUTS15.items():
+    if _lire(f).count(t) != k: erreurs.append(f'{f} : phrase ajoutée {_lire(f).count(t)} fois au lieu de {k} : {t[:50]}')
+for f, s in TEXTES.items():
+    for b in _LD.findall(s):
+        try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+        except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 15 ({e})')
+if erreurs or len(TEXTES) != 5:
+    print("ARRÊT (partie 15) — rien n'a été écrit par la partie 15 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 5')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 15) : {len(TEXTES)} pages (Jane sans la fausse promesse ; FAQ réseau : reçu papier, désinstallation, note au dossier ; « a note in the record »), FR et EN, JSON-LD compris — DERNIÈRE retouche du texte')
