@@ -1715,3 +1715,51 @@ if erreurs or len(TEXTES) != 2:
 for f, s in TEXTES.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 20) : {len(TEXTES)} pages (page Télécharger : courriel de confirmation, regardez dans les indésirables), FR et EN')
+
+# ================================================================ emplacement de la partie 21 (filet des courriels indésirables, accueil)
+# Ces repères séparent les parties : chacune s'ajoute ou se retire par son propre commit (« git revert »).
+
+# ---------------------------------------------------------------- partie 21 (24/12/2026) — filet des courriels indésirables, accueil
+# Oui de Nancy du 24/12 : « oui pour mettre aussi la phrase sur les courriels indésirables, déjà approuvée, dans la section
+# « Télécharger » de l'accueil, en français et en anglais, par le script de bascule ». Le bouton du haut et les liens
+# « Installer l'application » / « Essai gratuit » mènent à index.html#telecharger (et en/index.html#telecharger), pas à la page
+# Télécharger de la partie 20 : la MÊME phrase, mot pour mot (tirée de AJOUT20_FR / AJOUT20_EN, sans dérive possible), va sous
+# les boutons des boutiques de la section id="telecharger" (même id en anglais), avant la liste « Google et Apple vérifient… ».
+# Seul le style du paragraphe change (celui du bloc de l'accueil : marge 0, l'écart vient du gap: 18px de la carte).
+# Ancrage : la fin du bloc des boutons suivie de la liste (« </div> » + « <ul … »), cherché DANS la section seulement ; il ne
+# nomme aucune boutique, donc il survit à la variante une boutique (qui change les boutons en « bientôt », sans toucher ce
+# « </div> » ni la liste), dans un ordre comme dans l'autre. Dépend de la partie 20 (ses constantes) : retirer la 21 avant la 20.
+erreurs = []
+TEXTES = {}
+def _p21_phrase(ajout):
+    debut = '<p style="margin:0 0 18px">'
+    if not (ajout.startswith(debut) and ajout.endswith('</p>')): erreurs.append('partie 21 : forme de la phrase de la partie 20 inattendue')
+    return ajout[len(debut):-len('</p>')]
+P21_FR = '<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #56666A">' + _p21_phrase(AJOUT20_FR) + '</p>'
+P21_EN = '<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #56666A">' + _p21_phrase(AJOUT20_EN) + '</p>'
+P21_ANCRE = '</div>\n<ul style="margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.7; color: #15302F">'
+for f, ajout in (('index.html', P21_FR), ('en/index.html', P21_EN)):
+    s = _lire(f)
+    if s.count(_p21_phrase(AJOUT20_FR)) + s.count(_p21_phrase(AJOUT20_EN)) != 0:
+        erreurs.append(f'{f} : phrase de la partie 21 déjà présente (partie 21 déjà faite ?)'); continue
+    n_sec = s.count('<section id="telecharger"')
+    if n_sec != 1:
+        erreurs.append(f'{f} : {n_sec} sections id="telecharger" au lieu de 1'); continue
+    d = s.index('<section id="telecharger"'); fin = s.index('</section>', d)
+    k = s[d:fin].count(P21_ANCRE)
+    if k != 1: erreurs.append(f'{f} : ancrage (fin des boutons + liste) {k} fois au lieu de 1 dans la section telecharger'); continue
+    sec = s[d:fin].replace(P21_ANCRE, '</div>\n' + ajout + P21_ANCRE[len('</div>'):])
+    TEXTES[f] = s[:d] + sec + s[fin:]
+for f, s in TEXTES.items():
+    t = _p21_phrase(AJOUT20_FR if f == 'index.html' else AJOUT20_EN)
+    d = s.index('<section id="telecharger"'); fin = s.index('</section>', d)
+    if s.count(t) != 1 or s[d:fin].count(t) != 1:
+        erreurs.append(f'{f} : phrase de la partie 21 absente ou en double (ou hors de la section telecharger)')
+    if s.count(_p21_phrase(AJOUT20_EN if f == 'index.html' else AJOUT20_FR)) != 0:
+        erreurs.append(f'{f} : phrase de la partie 21 dans la mauvaise langue')
+if erreurs or len(TEXTES) != 2:
+    print("ARRÊT (partie 21) — rien n'a été écrit par la partie 21 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 2')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 21) : {len(TEXTES)} pages (accueil, section Téléchargez : courriel de confirmation, regardez dans les indésirables), FR et EN')
