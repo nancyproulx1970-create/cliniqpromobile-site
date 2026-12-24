@@ -1731,6 +1731,7 @@ print(f'OK (partie 20) : {len(TEXTES)} pages (page Télécharger : courriel de c
 # « </div> » ni la liste), dans un ordre comme dans l'autre. Dépend de la partie 20 (ses constantes) : retirer la 21 avant la 20.
 erreurs = []
 TEXTES = {}
+P21 = {}  # pages modifiées par la partie 21 seulement (TEXTES garde aussi les pages lues sans être changées)
 def _p21_phrase(ajout):
     debut = '<p style="margin:0 0 18px">'
     if not (ajout.startswith(debut) and ajout.endswith('</p>')): erreurs.append('partie 21 : forme de la phrase de la partie 20 inattendue')
@@ -1745,21 +1746,23 @@ for f, ajout in (('index.html', P21_FR), ('en/index.html', P21_EN)):
     n_sec = s.count('<section id="telecharger"')
     if n_sec != 1:
         erreurs.append(f'{f} : {n_sec} sections id="telecharger" au lieu de 1'); continue
-    d = s.index('<section id="telecharger"'); fin = s.index('</section>', d)
+    d = s.index('<section id="telecharger"'); fin = s.find('</section>', d)
+    if fin < 0:
+        erreurs.append(f'{f} : section telecharger sans « </section> »'); continue
     k = s[d:fin].count(P21_ANCRE)
     if k != 1: erreurs.append(f'{f} : ancrage (fin des boutons + liste) {k} fois au lieu de 1 dans la section telecharger'); continue
     sec = s[d:fin].replace(P21_ANCRE, '</div>\n' + ajout + P21_ANCRE[len('</div>'):])
-    TEXTES[f] = s[:d] + sec + s[fin:]
-for f, s in TEXTES.items():
+    P21[f] = s[:d] + sec + s[fin:]
+for f, s in P21.items():
     t = _p21_phrase(AJOUT20_FR if f == 'index.html' else AJOUT20_EN)
-    d = s.index('<section id="telecharger"'); fin = s.index('</section>', d)
+    d = s.index('<section id="telecharger"'); fin = s.find('</section>', d)
     if s.count(t) != 1 or s[d:fin].count(t) != 1:
         erreurs.append(f'{f} : phrase de la partie 21 absente ou en double (ou hors de la section telecharger)')
     if s.count(_p21_phrase(AJOUT20_EN if f == 'index.html' else AJOUT20_FR)) != 0:
         erreurs.append(f'{f} : phrase de la partie 21 dans la mauvaise langue')
-if erreurs or len(TEXTES) != 2:
-    print("ARRÊT (partie 21) — rien n'a été écrit par la partie 21 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 2')
+if erreurs or len(P21) != 2:
+    print("ARRÊT (partie 21) — rien n'a été écrit par la partie 21 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(P21)} pages au lieu de 2')
     print(REMETTRE); sys.exit(1)
-for f, s in TEXTES.items():
+for f, s in P21.items():
     open(f, 'w', encoding='utf-8').write(s)
-print(f'OK (partie 21) : {len(TEXTES)} pages (accueil, section Téléchargez : courriel de confirmation, regardez dans les indésirables), FR et EN')
+print(f'OK (partie 21) : {len(P21)} pages (accueil, section Téléchargez : courriel de confirmation, regardez dans les indésirables), FR et EN')
