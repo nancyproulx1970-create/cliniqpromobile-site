@@ -1686,3 +1686,32 @@ print(f'OK (partie 18) : {len(TEXTES)} pages (politique de confidentialité, art
 # ================================================================ emplacement de la partie 19 (optionnelle, Oui à part)
 # Vide tant qu'elle n'est pas retenue. Ces repères séparent les parties 17, 18 et 19 : chacune s'ajoute ou se retire
 # par son propre commit (« git revert »), sans toucher aux autres.
+
+# ================================================================ emplacement de la partie 20 (filet des courriels indésirables)
+# Ces repères séparent les parties : chacune s'ajoute ou se retire par son propre commit (« git revert »).
+
+# ---------------------------------------------------------------- partie 20 (24/12/2026) — filet des courriels indésirables
+# Oui de Nancy du 24/12 : « Oui pour la phrase sur les courriels indésirables dans le courriel du 1er janvier et sur la page
+# « Télécharger » ». Page « Télécharger » (FR, EN), sous les boutons des boutiques, après la ligne « Essai gratuit de 14 jours » :
+# le courriel de confirmation envoyé après « Créer mon compte » peut tomber dans les indésirables (épreuve Outlook du 24/12).
+# Indépendante des autres parties ; compatible avec la variante une boutique (elle ne touche pas cette ligne).
+erreurs = []
+TEXTES = {}
+P20_FR = '<p style="margin:0 0 18px">Essai gratuit de 14 jours, sans carte de crédit.</p>'
+P20_EN = '<p style="margin:0 0 18px">14-day free trial, no credit card.</p>'
+AJOUT20_FR = ('<p style="margin:0 0 18px">Après « Créer mon compte », un courriel de confirmation vous est envoyé. '
+              'Vous ne le voyez pas ? Regardez dans vos courriels indésirables (pourriels).</p>')
+AJOUT20_EN = ('<p style="margin:0 0 18px">After “Create my account”, we send you a confirmation email. '
+              "Don't see it? Check your junk or spam folder.</p>")
+for f, avant, ajout in (('telecharger.html', '</div>' + P20_FR, AJOUT20_FR), ('en/download.html', '</div>' + P20_EN, AJOUT20_EN)):
+    if _lire(f).count(ajout) != 0: erreurs.append(f'{f} : phrase de la partie 20 déjà présente (partie 20 déjà faite ?)')
+    _r(f, avant, avant + '\n' + ajout, 1)
+for f, s in TEXTES.items():
+    if s.count('courriel de confirmation vous est envoyé') + s.count('we send you a confirmation email') != 1:
+        erreurs.append(f'{f} : phrase de la partie 20 absente ou en double')
+if erreurs or len(TEXTES) != 2:
+    print("ARRÊT (partie 20) — rien n'a été écrit par la partie 20 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(TEXTES)} pages au lieu de 2')
+    print(REMETTRE); sys.exit(1)
+for f, s in TEXTES.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 20) : {len(TEXTES)} pages (page Télécharger : courriel de confirmation, regardez dans les indésirables), FR et EN')
