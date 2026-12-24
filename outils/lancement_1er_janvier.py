@@ -1766,3 +1766,64 @@ if erreurs or len(P21) != 2:
 for f, s in P21.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 21) : {len(P21)} pages (accueil, section Téléchargez : courriel de confirmation, regardez dans les indésirables), FR et EN')
+
+# ================================================================ emplacement de la partie 22 (durée de conservation, page des lois par province)
+# Ces repères séparent les parties : chacune s'ajoute ou se retire par son propre commit (« git revert »).
+
+# ---------------------------------------------------------------- partie 22 (24/12/2026) — durée de conservation, lois par province
+# EN ATTENTE du Oui de Nancy. Constat : la page des lois par province (FR, EN), section « Combien de temps garder les dossiers » /
+# « How long to keep records », promet « CliniQ Pro garde vos dossiers aussi longtemps que vous le décidez » / « CliniQ Pro keeps
+# your records until you decide » : faux. Les conditions (art. 14) et la politique de confidentialité (art. 9) disent 90 jours
+# après la fin de l'essai ou de l'abonnement, puis remise et destruction (le même délai que la partie 17 met ailleurs sur le site).
+# Aucune partie 1 à 21 ne touche ce paragraphe (vérifié après une bascule complète sur copie) ; aucune autre page du site du
+# 1er janvier ne fait cette promesse. Le paragraphe entier est remplacé (la phrase « Vérifiez auprès de votre ordre » s'y fond) ;
+# le titre h2 qui le précède sert d'ancrage et reste mot pour mot. Le paragraphe n'a pas de copie dans le JSON-LD de la page
+# (sa FAQ ne parle pas de conservation) : le contrôle après écriture vérifie que le JSON-LD est resté le même, octet pour octet.
+# Indépendante des autres parties ; la variante une boutique ne touche pas ces pages.
+erreurs = []
+TEXTES = {}
+P22 = {}  # pages modifiées par la partie 22 seulement
+P22_H2_FR = '<h2>Combien de temps garder les dossiers</h2>'
+P22_H2_EN = '<h2>How long to keep records</h2>'
+P22_AVANT_FR = ('<p>La durée de conservation est fixée par votre ordre professionnel et votre province, pas par l’application. '
+                'Vérifiez auprès de votre ordre : CliniQ Pro garde vos dossiers aussi longtemps que vous le décidez, '
+                'et vous permet de les exporter.</p>')
+P22_AVANT_EN = ('<p>The retention period is set by your professional college and your province, not by the app. '
+                'Check with your college: CliniQ Pro keeps your records until you decide, and lets you export them.</p>')
+P22_APRES_FR = ('<p>La durée de conservation est fixée par votre ordre professionnel et votre province, pas par l’application : '
+                'vérifiez auprès de votre ordre. CliniQ Pro garde vos dossiers tant que votre compte est actif, et vous permet '
+                'de les exporter en tout temps. Si votre abonnement ou votre essai prend fin, vous gardez 90 jours pour les '
+                'consulter et les exporter ; ensuite, ils vous sont remis, puis détruits.</p>')
+P22_APRES_EN = ('<p>The retention period is set by your professional college and your province, not by the app: check with your '
+                'college. CliniQ Pro keeps your records as long as your account is active, and lets you export them at any time. '
+                'If your subscription or trial ends, you have 90 days to view and export them; after that, they are handed over '
+                'to you and then destroyed.</p>')
+P22_FAUX = ('aussi longtemps que vous le décidez', 'until you decide')       # la fausse promesse, dans une langue ou l'autre
+P22_PAGES = (('lois-vie-privee-par-province.html', P22_H2_FR, P22_AVANT_FR, P22_APRES_FR, P22_APRES_EN),
+             ('en/privacy-laws-by-province.html', P22_H2_EN, P22_AVANT_EN, P22_APRES_EN, P22_APRES_FR))
+P22_LD = {}  # JSON-LD de chaque page, lu avant : il doit rester le même
+for f, h2, avant, apres, _autre in P22_PAGES:
+    s = _lire(f)
+    if s.count(apres) != 0:
+        erreurs.append(f'{f} : paragraphe de la partie 22 déjà présent (partie 22 déjà faite ?)'); continue
+    k = s.count(h2 + avant)
+    if k != 1: erreurs.append(f'{f} : ancrage (titre « Combien de temps… » / « How long… » + paragraphe) {k} fois au lieu de 1'); continue
+    P22_LD[f] = _LD.findall(s)
+    P22[f] = s.replace(h2 + avant, h2 + apres)
+for f, h2, avant, apres, autre in P22_PAGES:
+    if f not in P22: continue
+    s = P22[f]
+    if s.count(h2 + apres) != 1 or s.count(apres) != 1:
+        erreurs.append(f'{f} : paragraphe de la partie 22 absent ou en double (ou séparé de son titre)')
+    if s.count(avant) != 0 or any(s.count(x) for x in P22_FAUX):
+        erreurs.append(f'{f} : la fausse promesse (« aussi longtemps que vous le décidez » / « until you decide ») est restée')
+    if s.count(autre) != 0:
+        erreurs.append(f'{f} : paragraphe de la partie 22 dans la mauvaise langue')
+    if _LD.findall(s) != P22_LD[f]:
+        erreurs.append(f'{f} : le JSON-LD de la page a changé')
+if erreurs or len(P22) != 2:
+    print("ARRÊT (partie 22) — rien n'a été écrit par la partie 22 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(P22)} pages au lieu de 2')
+    print(REMETTRE); sys.exit(1)
+for f, s in P22.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 22) : {len(P22)} pages (lois par province : conservation tant que le compte est actif, puis 90 jours, remise et destruction ; plus de « aussi longtemps que vous le décidez »), FR et EN — EN ATTENTE du Oui de Nancy')
