@@ -14,6 +14,7 @@ L = [
  ('recu', 'recu', 'recu', 'Le reçu', 'receipt', 'receipt', 'The receipt', 'remplacer'),
  ('depenses', 'depenses', 'depenses', 'Vos dépenses', 'expenses', 'expenses', 'Your expenses', 'photos'),
  ('kilometrage', 'kilometrage', 'kilometrage', 'Le kilométrage', 'mileage', 'mileage', 'Mileage', 'photos'),
+ ('tracabilite', 'sterilisation', 'tracabilite-instruments', 'La traçabilité des instruments stérilisés', 'sterilization', 'instrument-traceability', 'Sterilized instrument traceability', 'photos'),
  ('reservation', 'reservation', 'reservation-en-ligne', 'La réservation en ligne', 'online-booking', 'online-booking', 'Online booking', 'photos'),
  ('premiers-pas', 'parametres', 'premiers-pas', 'Les premiers pas', 'settings', 'first-steps', 'First steps', 'apres'),
 ]
