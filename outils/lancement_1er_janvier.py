@@ -1951,3 +1951,167 @@ for f, s in P23.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 23) : {len(P23)} page (réservation en ligne rdv/ : nouveaux textes du dossier et des photos, plus de question sur l\'IA, '
       'photos seulement si la professionnelle en prend), FR et EN dans la même page')
+# ================================================================ emplacement de la partie 24 (seuil de 30 000 $ : la TVP a ses propres règles)
+# Ces repères séparent les parties : chacune s'ajoute ou se retire par son propre commit (« git revert »).
+
+# ---------------------------------------------------------------- partie 24 (24/12/2026) — seuil de 30 000 $ : TPS/TVH seulement
+# EN ATTENTE du Oui de Nancy. Constat (VERSION_DE_JANVIER_2027.md, « Le chiffre 30 000 $ ailleurs », section C) : des pages
+# AFFIRMENT que, sous 30 000 $ de ventes taxables, on n'a à s'inscrire à aucune taxe, et l'outil des taxes par province répond
+# « vous ne facturez aucune taxe » / “you charge no tax”, aussi en Colombie-Britannique, en Saskatchewan et au Manitoba : faux
+# pour la taxe provinciale (TVP), qui a ses propres règles (inscription auprès de la province, parfois obligatoire bien avant
+# 30 000 $, parfois dès la première vente taxable). Règle de texte : AUCUN chiffre par province ; « vérifiez auprès de votre
+# province ». Pages corrigées (FR et EN), la liste « affirment » seulement (C1 à C5 et le résultat de C9) :
+#   C1 FAQ (copie de l'aide 118, visible + JSON-LD) : le texte de l'aide 118 posée (migration 20261224002200), SANS sa dernière
+#      phrase sur le « Numéro TVP » (comportement de l'app, pas une règle de taxe) ;
+#   C2 reçu d'assurance (FAQ visible + JSON-LD, et le corps) ; C3 guide TPS/TVH/TVQ (réponse courte + fin de la section du seuil ;
+#      sa FAQ et son JSON-LD sont justes, inchangés) ; C4 kinésiologie et C5 ostéopathie (FAQ visible + JSON-LD) ;
+#   C9 outil des taxes par province : le RÉSULTAT seulement (script de la page, le même en FR et en EN), et seulement pour les
+#      provinces qui ont une taxe provinciale dans sa table (r.p : BC, SK, MB) ; les autres provinces gardent la phrase d'avant,
+#      vraie pour elles. Le nom de la taxe vient de la table de l'outil (TVP, ou TVD/RST au Manitoba, comme sa phrase voisine).
+# Pages seulement INCOMPLÈTES (C6 à C8, C10 à C12, texte de la page de l'outil) : version de janvier, pas ici.
+# Aucune partie 1 à 22 ne touche ces phrases (vérifié après une bascule complète sur copie). La partie 23 (page de réservation)
+# est préparée à part : la 24 se place APRÈS elle le jour du Oui ; elle ne touche aucune page de réservation (contrôlé).
+# Indépendante des autres parties ; la variante une boutique ne touche pas ces phrases.
+erreurs = []
+TEXTES = {}
+def _p24_tvp_fr(dp, e):   # dp : espace avant le deux-points ; e : espace dans « 30 000 $ » (chaque page garde sa typographie)
+    return (f"En Colombie-Britannique, en Saskatchewan et au Manitoba, la taxe provinciale (TVP) a ses propres règles{dp}: "
+            f"l'inscription se fait auprès de la province et peut être obligatoire bien avant 30{e}000{e}$, parfois dès la première "
+            "vente taxable. Vérifiez auprès de votre province.")
+P24_TVP_EN = ("In British Columbia, Saskatchewan and Manitoba, provincial sales tax (PST) has its own rules: you register with the "
+              "province, and it may be required well before $30,000, sometimes from your first taxable sale. Check with your province.")
+P24_GAB_FR = ("Sous 30 000 $ de ventes taxables sur 12 mois, vous n'avez pas à vous inscrire à la TPS/TVH (au Québec, ni à la TVQ). "
+              + _p24_tvp_fr(' ', ' '))
+P24_GAB_EN = ("Under $30,000 of taxable sales over 12 months, you do not have to register for GST/HST (in Québec, nor for QST). "
+              + P24_TVP_EN)
+P24_CLE_FR = 'la taxe provinciale (TVP) a ses propres règles'                       # repère de la phrase ajoutée
+P24_CLE_EN = 'provincial sales tax (PST) has its own rules: you register with the province'
+# C1 — FAQ (aide 118) : visible (apostrophes &#x27;) + JSON-LD, par _faq.
+P24_118_FR_AVANT = ("Quand vos ventes taxables des 12 derniers mois approchent 30 000 $, le résumé vous avertit\u00a0: au-delà, il faut "
+                    "s'inscrire aux taxes (au Québec\u00a0: Revenu Québec, pour la TPS et la TVQ\u00a0; ailleurs\u00a0: Agence du revenu "
+                    "du Canada), puis entrer vos numéros dans votre profil et cocher «\u00a0Inscrit aux taxes\u00a0».")
+P24_118_FR = P24_118_FR_AVANT.replace("s'inscrire aux taxes (au", "s'inscrire à la TPS/TVH (au") + ' ' + _p24_tvp_fr('\u00a0', ' ')
+P24_118_EN_AVANT = ("When your taxable sales over the last 12 months get close to $30,000, the summary warns you: above that, you must "
+                    "register for sales taxes (in Québec: Revenu Québec, for GST and QST; elsewhere: Canada Revenue Agency), then enter "
+                    "your numbers in your profile and check “Registered for taxes”.")
+P24_118_EN = P24_118_EN_AVANT.replace('register for sales taxes (in', 'register for GST/HST (in') + ' ' + P24_TVP_EN
+# C2 à C5 : (page, avant, après, nombre attendu) ; chaque phrase est la même dans la FAQ visible et dans le JSON-LD (2), ou
+# seulement dans le corps de la page (1).
+P24_REMPL = (
+    ('recu-assurance-facture-travailleur-autonome-sante.html',
+     "Sous 30 000 $ de ventes taxables par année, elle n'a pas à s'inscrire.",
+     "Sous 30 000 $ de ventes taxables sur 12 mois, elle n'a pas à s'inscrire à la TPS/TVH (au Québec, ni à la TVQ). "
+     + _p24_tvp_fr(' ', ' '), 2),
+    ('recu-assurance-facture-travailleur-autonome-sante.html',
+     "Vous n'avez pas à vous inscrire, et votre facture n'indique aucune taxe ni numéro de taxes.</p>",
+     "Vous n'avez pas à vous inscrire à la TPS/TVH (au Québec, ni à la TVQ), et votre facture n'indique ni ces taxes ni leurs "
+     "numéros. " + _p24_tvp_fr('&nbsp;', '&nbsp;') + "</p>", 1),
+    ('recu-assurance-facture-travailleur-autonome-sante.html',  # 25/12 : même formule partout (intermédiaire)
+     "de ventes taxables par année</strong>", "de ventes taxables sur 12 mois</strong>", 1),
+    ('en/insurance-receipt-self-employed-health.html',
+     "Under $30,000 in taxable sales a year, they don't have to register.",
+     "Under $30,000 of taxable sales over 12 months, they do not have to register for GST/HST (in Québec, nor for QST). "
+     + P24_TVP_EN, 2),
+    ('en/insurance-receipt-self-employed-health.html',
+     "You do not have to register, and your invoice shows no tax and no tax number.</p>",
+     "You do not have to register for GST/HST (in Québec, nor for QST), and your invoice shows neither these taxes nor their "
+     "numbers. " + P24_TVP_EN + "</p>", 1),
+    ('en/insurance-receipt-self-employed-health.html',  # 25/12 : same wording everywhere
+     "in taxable sales a year</strong>", "of taxable sales over 12 months</strong>", 1),
+    ('tps-tvh-tvq-professionnels-sante-autonomes.html',
+     "Vous devez vous inscrire aux taxes seulement si vos ventes <strong>taxables</strong>",
+     "Vous devez vous inscrire à la TPS/TVH (et à la TVQ au Québec) seulement si vos ventes <strong>taxables</strong>", 1),
+    ('tps-tvh-tvq-professionnels-sante-autonomes.html',
+     "vous devez percevoir les taxes dès la vente qui le fait dépasser.</p>",
+     "vous devez percevoir les taxes dès la vente qui le fait dépasser. " + _p24_tvp_fr('&nbsp;', '&nbsp;') + "</p>", 1),
+    ('en/gst-hst-qst-self-employed-health-professionals.html',
+     "You must register only if your <strong>taxable</strong> sales",
+     "You must register for GST/HST (and QST in Quebec) only if your <strong>taxable</strong> sales", 1),
+    ('en/gst-hst-qst-self-employed-health-professionals.html',
+     "you must collect tax starting with the sale that puts you over.</p>",
+     "you must collect tax starting with the sale that puts you over. " + P24_TVP_EN + "</p>", 1),
+    ('logiciel-kinesiologie.html', "Sous 30 000 $ de ventes taxables par année, vous n'avez pas à percevoir les taxes.", P24_GAB_FR, 2),
+    ('logiciel-osteopathie.html', "Sous 30 000 $ de ventes taxables par année, vous n'avez pas à percevoir les taxes.", P24_GAB_FR, 2),
+    ('en/kinesiology.html', "Below $30,000 of taxable sales a year, you do not have to collect tax.", P24_GAB_EN, 2),
+    ('en/osteopathy.html', "Below $30,000 of taxable sales a year, you do not have to collect tax.", P24_GAB_EN, 2),
+)
+# C9 — outil des taxes par province : la table des taux (r.p = taxe provinciale : BC, MB, SK) doit être celle qu'on a lue, sinon
+# « r.p » ne voudrait plus dire ces trois provinces.
+P24_T = ("var T={AB:{g:5},BC:{g:5,p:7,pf:'TVP',pe:'PST'},MB:{g:5,p:7,pf:'TVD',pe:'RST'},NB:{h:15},NL:{h:15},NS:{h:14},NT:{g:5},"
+         "NU:{g:5},ON:{h:13},PE:{h:15},QC:{g:5,q:9.975},SK:{g:5,p:6,pf:'TVP',pe:'PST'},YT:{g:5}};")
+P24_JS_ANCIEN = ("(L?'Si vous êtes petit fournisseur (ventes taxables de 30&nbsp;000&nbsp;$ ou moins) et que vous n\\'êtes pas inscrite "
+                 "ou inscrit, vous ne facturez aucune taxe.':'If you are a small supplier (taxable sales of $30,000 or less) and are "
+                 "not registered, you charge no tax.')")
+P24_JS_NOUVEAU = ("(L?'Si vous êtes petit fournisseur (ventes taxables de 30&nbsp;000&nbsp;$ ou moins) et que vous n\\'êtes pas inscrite "
+                  "ou inscrit à la TPS, vous ne facturez pas de TPS. Pour la taxe provinciale ('+r.pf+'), vérifiez auprès de votre "
+                  "province : l\\'inscription peut être obligatoire bien avant 30&nbsp;000&nbsp;$, parfois dès la première vente "
+                  "taxable.':'If you are a small supplier (taxable sales of $30,000 or less) and are not registered for GST, you do not "
+                  "charge GST. For the provincial tax ('+r.pe+'), check with your province: registration may be required well before "
+                  "$30,000, sometimes from your first taxable sale.')")
+P24_JS_AVANT = "h+='<p>'+" + P24_JS_ANCIEN + "+'</p>'}"
+P24_JS_APRES = "h+='<p>'+(r.p?" + P24_JS_NOUVEAU + ":" + P24_JS_ANCIEN + ")+'</p>'}"
+P24_OUTIL = ('taxe-services-sante-par-province-outil.html', 'en/tax-on-health-services-by-province-tool.html')
+P24_FR = ('faq.html', 'recu-assurance-facture-travailleur-autonome-sante.html', 'tps-tvh-tvq-professionnels-sante-autonomes.html',
+          'logiciel-kinesiologie.html', 'logiciel-osteopathie.html', P24_OUTIL[0])
+P24_EN = ('en/faq.html', 'en/insurance-receipt-self-employed-health.html', 'en/gst-hst-qst-self-employed-health-professionals.html',
+          'en/kinesiology.html', 'en/osteopathy.html', P24_OUTIL[1])
+P24_LD_CHANGE = ('faq.html', 'en/faq.html', 'recu-assurance-facture-travailleur-autonome-sante.html',
+                 'en/insurance-receipt-self-employed-health.html', 'logiciel-kinesiologie.html', 'logiciel-osteopathie.html',
+                 'en/kinesiology.html', 'en/osteopathy.html')       # les autres pages gardent leur JSON-LD octet pour octet
+# Nombre attendu de la phrase ajoutée (repère, sans apostrophe : compté dans le visible ET le JSON-LD) par page, une fois
+# la partie faite (outil : 0, il a sa propre phrase).
+P24_CLES = {'faq.html': 2, 'recu-assurance-facture-travailleur-autonome-sante.html': 3,
+            'tps-tvh-tvq-professionnels-sante-autonomes.html': 1, 'logiciel-kinesiologie.html': 2, 'logiciel-osteopathie.html': 2,
+            'en/faq.html': 2, 'en/insurance-receipt-self-employed-health.html': 3,
+            'en/gst-hst-qst-self-employed-health-professionals.html': 1, 'en/kinesiology.html': 2, 'en/osteopathy.html': 2,
+            P24_OUTIL[0]: 0, P24_OUTIL[1]: 0}
+P24_FAUX = ("il faut s'inscrire aux taxes (au Québec", "il faut s&#x27;inscrire aux taxes (au Québec",
+            "elle n'a pas à s'inscrire. Les soins", "Vous n'avez pas à vous inscrire, et votre facture n'indique aucune taxe",
+            "Vous devez vous inscrire aux taxes seulement", "vous n'avez pas à percevoir les taxes",
+            "you must register for sales taxes (in Québec", "they don't have to register.",
+            "You do not have to register, and your invoice shows no tax", "You must register only if",
+            "you do not have to collect tax.")
+P24_RESA = ('rdv/', 'reservation-en-ligne.html', 'en/online-booking.html')   # pages de réservation (partie 23) : jamais touchées
+P24_AVANT = {}  # texte de chaque page lu avant (JSON-LD et contrôle « changée »)
+for f in P24_FR + P24_EN:
+    s = _lire(f); P24_AVANT[f] = s
+    if s.count(P24_CLE_FR) + s.count(P24_CLE_EN) + s.count(P24_JS_NOUVEAU) != 0:
+        erreurs.append(f'{f} : texte de la partie 24 déjà présent (partie 24 déjà faite ?)')
+if not erreurs:
+    _faq('faq.html', P24_118_FR_AVANT, P24_118_FR)
+    _faq('en/faq.html', P24_118_EN_AVANT, P24_118_EN)
+    for f, avant, apres, k in P24_REMPL:
+        _r(f, avant, apres, k)
+    for f in P24_OUTIL:
+        if _lire(f).count(P24_T) != 1: erreurs.append(f'{f} : table des taux de l\'outil introuvable ou changée (r.p ne voudrait plus dire BC, SK, MB)')
+        _r(f, P24_JS_AVANT, P24_JS_APRES, 1)
+P24 = {f: TEXTES[f] for f in P24_FR + P24_EN if f in TEXTES}   # pages modifiées par la partie 24 seulement
+if not erreurs:
+    for f, s in P24.items():
+        if s == P24_AVANT[f]: erreurs.append(f'{f} : page non modifiée par la partie 24')
+        if any(f.startswith(x) or f == x for x in P24_RESA): erreurs.append(f'{f} : page de réservation touchée par la partie 24')
+        if s.count(P24_CLE_FR) + s.count(P24_CLE_EN) != P24_CLES[f] or (s.count(P24_CLE_EN) if f in P24_FR else s.count(P24_CLE_FR)) != 0:
+            erreurs.append(f'{f} : phrase de la partie 24 {s.count(P24_CLE_FR) + s.count(P24_CLE_EN)} fois au lieu de {P24_CLES[f]} (ou dans la mauvaise langue)')
+        for x in P24_FAUX:
+            if x in s: erreurs.append(f'{f} : phrase fausse restée après la partie 24 : {x}')
+        b_av, b_ap = _LD.findall(P24_AVANT[f]), _LD.findall(s)
+        if len(b_av) != len(b_ap): erreurs.append(f'{f} : nombre de blocs JSON-LD changé')
+        if f not in P24_LD_CHANGE and b_av != b_ap: erreurs.append(f'{f} : le JSON-LD de la page a changé')
+        if f in P24_LD_CHANGE and b_av == b_ap: erreurs.append(f'{f} : le JSON-LD de la page n\'a pas reçu la correction')
+        for b in b_ap:
+            try: json.loads(b[len('<script type="application/ld+json">'):-len('</script>')])
+            except Exception as e: erreurs.append(f'{f} : JSON-LD invalide après la partie 24 ({e})')
+    for f in P24_OUTIL:
+        s = P24.get(f, '')
+        if s.count(P24_JS_APRES) != 1 or s.count(P24_JS_AVANT) != 0 or s.count(P24_JS_ANCIEN) != 1 or s.count(P24_JS_NOUVEAU) != 1:
+            erreurs.append(f'{f} : résultat de l\'outil mal placé (la phrase d\'avant doit rester une fois, pour les autres provinces)')
+    if P24.get(P24_OUTIL[0], '').count(P24_JS_APRES) == 1:   # le script de l'outil reste le même en FR et en EN
+        js = lambda t: t[t.find("<script>(function(){var f=document.getElementById('calc')"):]
+        a, b = js(P24[P24_OUTIL[0]]), js(P24.get(P24_OUTIL[1], ''))
+        if a[:a.find('</script>')] != b[:b.find('</script>')]: erreurs.append('outil : le script n\'est plus le même en FR et en EN')
+if erreurs or len(P24) != 12:
+    print("ARRÊT (partie 24) — rien n'a été écrit par la partie 24 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(P24)} pages au lieu de 12')
+    print(REMETTRE); sys.exit(1)
+for f, s in P24.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 24) : {len(P24)} pages (seuil de 30 000 $ : TPS/TVH seulement ; en C.-B., en Saskatchewan et au Manitoba, la TVP a ses propres règles, vérifiez auprès de votre province ; outil des taxes par province : résultat juste pour ces trois provinces), FR et EN, JSON-LD compris — EN ATTENTE du Oui de Nancy')
