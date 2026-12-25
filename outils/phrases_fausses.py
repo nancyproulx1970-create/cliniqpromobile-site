@@ -29,8 +29,8 @@ R=[
 ('Oui, la note reste en brouillon','Oui, avec du réseau : la note reste en brouillon',2),
 ('Yes, the note stays as a draft','Yes, with a connection: the note stays as a draft',2),
 # 3. Ostéopathie : on retire l'exonération
-("comme la physiothérapie, l'ostéopathie ou la chiropratique",'comme la physiothérapie ou la chiropratique',None),
-('like physiotherapy, osteopathy or chiropractic','like physiotherapy or chiropractic',None),
+("comme la physiothérapie, l'ostéopathie ou la chiropratique",'comme la physiothérapie ou la chiropratique',1),
+('like physiotherapy, osteopathy or chiropractic','like physiotherapy or chiropractic',1),
 # 4. Kilométrage : aucune journée à confirmer
 ("Le soir, vous confirmez la journée d'un coup d'œil. Vous photographiez",'Vous photographiez',1),
 ('In the evening, you confirm the day at a glance. You photograph','You photograph',1),
