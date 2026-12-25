@@ -1856,17 +1856,19 @@ P23_PAGE = 'rdv/index.html'
 P23_NBSP = ' '
 P23_EN_SOINS = 'I consent to the care, and I know that a record is kept (required).'
 P23_EN_SOINS_PLUS = 'It contains contact information, appointments and care notes. It is confidential.'
+# 24/12 nuit : phrase « Le nom du patient ne lui est jamais envoyé » / “The patient’s name is never sent to it” RETIRÉE
+# (relecture neuve : le libellé libre d'une photo part à l'IA sans contrôle des noms ; une phrase inexacte ne se met pas).
 P23_EN_PH_TITRE = 'Photos before and after care'
 P23_EN_PH_TEXTE = ('They help track progress from one visit to the next. Only the treated area is photographed, and the photos stay '
                    'in the record, which is confidential. An AI tool located in the United States may look at these photos to help '
-                   'write the note. The patient’s name is never sent to it. You can say no: it does not change the care. You can '
+                   'write the note. You can say no: it does not change the care. You can '
                    'also change your mind at any time.')
 P23_FR_SOINS = 'Je consens aux soins, et je sais qu’un dossier est tenu (obligatoire).'
 P23_FR_SOINS_PLUS = 'Il contient les coordonnées, les rendez-vous et les notes de soins. Il est confidentiel.'
 P23_FR_PH_TITRE = 'Photos avant et après le soin'
 P23_FR_PH_TEXTE = ('Elles servent à suivre l’évolution d’une visite à l’autre. On photographie seulement la zone soignée, et les '
                    'photos restent dans le dossier, qui est confidentiel. Un outil d’IA situé aux États-Unis peut regarder ces '
-                   'photos pour aider à rédiger la note. Le nom du patient ne lui est jamais envoyé. Vous pouvez refuser'
+                   'photos pour aider à rédiger la note. Vous pouvez refuser'
                    + P23_NBSP + ': ça ne change rien aux soins. Vous pouvez aussi changer d’avis en tout temps.')
 P23_REMP = (
     # A. textes (anglais, puis français)
