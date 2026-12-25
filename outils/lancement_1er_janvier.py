@@ -1827,3 +1827,125 @@ if erreurs or len(P22) != 2:
 for f, s in P22.items():
     open(f, 'w', encoding='utf-8').write(s)
 print(f'OK (partie 22) : {len(P22)} pages (lois par province : conservation tant que le compte est actif, puis 90 jours, remise et destruction ; plus de « aussi longtemps que vous le décidez »), FR et EN — EN ATTENTE du Oui de Nancy')
+
+# ================================================================ emplacement de la partie 23 (réservation en ligne : consentements)
+# Ces repères séparent les parties : chacune s'ajoute ou se retire par son propre commit (« git revert »).
+
+# ---------------------------------------------------------------- partie 23 (24/12/2026) — réservation en ligne : consentements
+# Oui de Nancy du 24/12 : « oui pour enlever la question sur l'aide de l'IA de la page de réservation en ligne, en français et
+# en anglais » et « oui pour les nouveaux textes du dossier et des photos sur cette page, écrits au point 2, en français et en
+# anglais ». Une seule page : rdv/index.html (la page des patients ; le français et l'anglais sont dans le même fichier, deux
+# dictionnaires de textes). Ce qui change :
+#   A. textes : le consentement au dossier (phrase en gras + précisions) et la question des photos (titre + explication ;
+#      « Photos cliniques des pieds » disait les pieds à toutes les professions) ; la question sur l'aide de l'IA disparaît
+#      (le consentement aux soins demandé à la visite dans l'app en parle déjà) ;
+#   B. mise en page de la question des photos : titre, explication, puis Oui / Non en dessous, pleine largeur (sur un petit
+#      téléphone, le long texte n'écrase plus les boutons) ;
+#   C. liste par défaut quand l'appel au serveur échoue : « soins » seulement (avant : soins, photos, ia). Sans réponse du
+#      serveur, la page ne sait pas si la professionnelle prend des photos : elle ne pose pas la question (règle « Je ne prends
+#      pas de photos » du profil, appliquée par le serveur : _reservation_filtrer_consent). Démonstration (?demo=1) : soins,
+#      photos. La réponse IA n'est plus envoyée (p_consent_ia : null).
+# Serveur : la migration RESERVATION-SANS-IA (dépôt de l'app, docs/audit/candidats/reservation_sans_ia/) est posée AVANT cette
+# page ; la migration RESERVATION-TEXTES-2027 (version notée au dossier) APRÈS, une fois la page en ligne (voir son README).
+# Ancrages exacts dans la page de main (a2f84d8) ; aucune partie 1 à 22 ne touche rdv/ (vérifié sur copie). Tout en mémoire :
+# si un seul ancrage manque, rien n'est écrit. Indépendante des autres parties ; la variante une boutique ne touche pas rdv/.
+erreurs = []
+TEXTES = {}
+P23 = {}  # pages modifiées par la partie 23 seulement
+P23_PAGE = 'rdv/index.html'
+P23_NBSP = ' '
+P23_EN_SOINS = 'I consent to the care, and I know that a record is kept (required).'
+P23_EN_SOINS_PLUS = 'It contains contact information, appointments and care notes. It is confidential.'
+P23_EN_PH_TITRE = 'Photos before and after care'
+P23_EN_PH_TEXTE = ('They help track progress from one visit to the next. Only the treated area is photographed, and the photos stay '
+                   'in the record, which is confidential. An AI tool located in the United States may look at these photos to help '
+                   'write the note. The patient’s name is never sent to it. You can say no: it does not change the care. You can '
+                   'also change your mind at any time.')
+P23_FR_SOINS = 'Je consens aux soins, et je sais qu’un dossier est tenu (obligatoire).'
+P23_FR_SOINS_PLUS = 'Il contient les coordonnées, les rendez-vous et les notes de soins. Il est confidentiel.'
+P23_FR_PH_TITRE = 'Photos avant et après le soin'
+P23_FR_PH_TEXTE = ('Elles servent à suivre l’évolution d’une visite à l’autre. On photographie seulement la zone soignée, et les '
+                   'photos restent dans le dossier, qui est confidentiel. Un outil d’IA situé aux États-Unis peut regarder ces '
+                   'photos pour aider à rédiger la note. Le nom du patient ne lui est jamais envoyé. Vous pouvez refuser'
+                   + P23_NBSP + ': ça ne change rien aux soins. Vous pouvez aussi changer d’avis en tout temps.')
+P23_REMP = (
+    # A. textes (anglais, puis français)
+    (" cSoins:'I consent to the care and to the keeping of a file (required)', cPhotos:'Clinical photos of the feet, before and "
+     "after care, kept in the record', cIA:'AI help to write the notes', oui:'Yes', non:'No',",
+     " cSoins:'" + P23_EN_SOINS + "', cSoinsPlus:'" + P23_EN_SOINS_PLUS + "', cPhotos:'" + P23_EN_PH_TITRE
+     + "', cPhotosTexte:'" + P23_EN_PH_TEXTE + "', oui:'Yes', non:'No',"),
+    (" cSoins:'Je consens aux soins et à la tenue d’un dossier (obligatoire)', cPhotos:'Photos cliniques des pieds, avant et "
+     "après les soins, versées au dossier', cIA:'Aide de l’IA pour rédiger les notes', oui:'Oui', non:'Non',",
+     " cSoins:'" + P23_FR_SOINS + "', cSoinsPlus:'" + P23_FR_SOINS_PLUS + "', cPhotos:'" + P23_FR_PH_TITRE
+     + "', cPhotosTexte:'" + P23_FR_PH_TEXTE.replace(P23_NBSP, '\\u00a0') + "', oui:'Oui', non:'Non',"),
+    # B. styles de la question (titre, explication, Oui / Non pleine largeur en dessous)
+    (".oui-non .seg{flex:0 0 150px}\n",
+     ".oui-non .seg{flex:0 0 150px}\n"
+     ".consent{margin:14px 0 4px;padding-top:12px;border-top:1px solid #E3ECEA}\n"
+     ".consent .titre{font-weight:700;font-size:16px;margin:0 0 4px;color:#15302F}\n"
+     ".consent p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#33474A}\n"
+     ".consent .seg button{min-height:48px;font-size:17px}\n"
+     ".case.soins{font-weight:400}\n"
+     ".case.soins b{font-weight:700}\n"),
+    ("  function ouiNon(id,lbl){var w=el('div',{class:'oui-non'}),s=el('div',{class:'seg'}),",
+     "  // 1/1/2027 (Oui de Nancy du 24/12) : titre, explication, puis Oui / Non en dessous, pleine largeur.\n"
+     "  function ouiNon(id,titre,texte){var w=el('div',{class:'consent',role:'group','aria-labelledby':id+'T'}),s=el('div',{class:'seg'}),"),
+    ("    s.appendChild(o);s.appendChild(n);w.appendChild(el('span',{text:lbl}));w.appendChild(s);return w;}",
+     "    s.appendChild(o);s.appendChild(n);w.appendChild(el('div',{class:'titre',id:id+'T',text:titre}));w.appendChild(el('p',{text:texte}));"
+     "w.appendChild(s);return w;}"),
+    ("      if(m.indexOf('soins')>=0)b.appendChild(el('label',{class:'case'},[el('input',{type:'checkbox',id:'cSoins'}),T.cSoins]));\n"
+     "      if(m.indexOf('photos')>=0)b.appendChild(ouiNon('cPhotos',T.cPhotos));\n"
+     "      if(m.indexOf('ia')>=0)b.appendChild(ouiNon('cIA',T.cIA));}",
+     "      if(m.indexOf('soins')>=0)b.appendChild(el('label',{class:'case soins'},[el('input',{type:'checkbox',id:'cSoins'}),"
+     "el('span',{},[el('b',{text:T.cSoins}),' '+T.cSoinsPlus])]));\n"
+     "      if(m.indexOf('photos')>=0)b.appendChild(ouiNon('cPhotos',T.cPhotos,T.cPhotosTexte));}"),
+    # C. liste par défaut (démonstration ; appel au serveur qui échoue) et réponse IA retirée
+    ("    var p=DEMO?Promise.resolve({manquants:['soins','photos','ia']}):rpc('reservation_consentements_manquants',"
+     "{p_slug:slug,p_lieu:S.lieu.id,p_nom:nom,p_chambre:centre?ch:null}).catch(function(){return {manquants:['soins','photos','ia']};});",
+     "    // 1/1/2027 : plus de question sur l'IA. Si l'appel échoue, les soins seulement : sans le serveur, on ne sait pas si la\n"
+     "    // professionnelle prend des photos (« Je ne prends pas de photos » dans son profil).\n"
+     "    var p=DEMO?Promise.resolve({manquants:['soins','photos']}):rpc('reservation_consentements_manquants',"
+     "{p_slug:slug,p_lieu:S.lieu.id,p_nom:nom,p_chambre:centre?ch:null}).catch(function(){return {manquants:['soins']};});"),
+    ("      p_consent_ia:m.indexOf('ia')>=0?(F.cIA===undefined?null:F.cIA):null,",
+     "      p_consent_ia:null,"),
+)
+P23_PHRASES = [P23_EN_SOINS, P23_EN_SOINS_PLUS, P23_EN_PH_TITRE, P23_FR_SOINS, P23_FR_SOINS_PLUS, P23_FR_PH_TITRE]
+P23_PHRASES += [x + ('.' if not x.endswith('.') else '') for x in re.split(r'(?<=\.) ', P23_EN_PH_TEXTE)]
+P23_PHRASES += [x for x in re.split(r'(?<=\.) ', P23_FR_PH_TEXTE.replace(P23_NBSP, '\\u00a0'))]
+P23_PARTIS = ('cIA', "'ia'", 'AI help to write the notes', 'Aide de l’IA pour rédiger les notes', 'of the feet', 'des pieds',
+              'Clinical photos', 'Photos cliniques', 'to the keeping of a file', 'à la tenue d’un dossier', 'ouiNon(id,lbl)')
+def _p23_equilibre(s):
+    d = s.find('<script>'); f = s.find('</script>', d)
+    z = s[d:f]
+    return tuple(z.count(a) - z.count(b) for a, b in (('(', ')'), ('{', '}'), ('[', ']')))
+s = _lire(P23_PAGE)
+if s.count(P23_FR_PH_TITRE) + s.count(P23_EN_PH_TITRE) != 0:
+    erreurs.append(f'{P23_PAGE} : textes de la partie 23 déjà présents (partie 23 déjà faite ?)')
+else:
+    eq = _p23_equilibre(s)
+    t = s
+    for avant, apres in P23_REMP:
+        k = t.count(avant)
+        if k != 1: erreurs.append(f'{P23_PAGE} : ancrage {k} fois au lieu de 1 : {avant.strip()[:90]}'); continue
+        t = t.replace(avant, apres)
+    if not erreurs:
+        for ph in P23_PHRASES:
+            if t.count(ph) != 1: erreurs.append(f'{P23_PAGE} : phrase de la partie 23 {t.count(ph)} fois au lieu de 1 : {ph[:70]}')
+        for x in P23_PARTIS:
+            if t.count(x) != 0: erreurs.append(f'{P23_PAGE} : « {x} » encore là ({t.count(x)} fois)')
+        if t.count("manquants:['soins']") != 1 or t.count("manquants:['soins','photos']") != 1:
+            erreurs.append(f'{P23_PAGE} : listes par défaut inattendues')
+        if t.count('ouiNon(') != 2 or t.count("ouiNon('cPhotos',T.cPhotos,T.cPhotosTexte)") != 1:
+            erreurs.append(f'{P23_PAGE} : la question des photos n est pas appelée une seule fois, avec son explication')
+        if _p23_equilibre(t) != eq:
+            erreurs.append(f'{P23_PAGE} : parenthèses, accolades ou crochets du script déséquilibrés par la partie 23 ({eq} -> {_p23_equilibre(t)})')
+        if len(t) - len(s) != sum(len(b) - len(a) for a, b in P23_REMP) or t.count('\n') - s.count('\n') != 8:
+            erreurs.append(f'{P23_PAGE} : taille du changement inattendue ({len(t) - len(s)} caractères, {t.count(chr(10)) - s.count(chr(10))} lignes)')
+        P23[P23_PAGE] = t
+if erreurs or len(P23) != 1:
+    print("ARRÊT (partie 23) — rien n'a été écrit par la partie 23 ; à vérifier :"); print('\n'.join(erreurs) or f'{len(P23)} page au lieu de 1')
+    print(REMETTRE); sys.exit(1)
+for f, s in P23.items():
+    open(f, 'w', encoding='utf-8').write(s)
+print(f'OK (partie 23) : {len(P23)} page (réservation en ligne rdv/ : nouveaux textes du dossier et des photos, plus de question sur l\'IA, '
+      'photos seulement si la professionnelle en prend), FR et EN dans la même page')
